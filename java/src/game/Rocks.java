@@ -1,15 +1,15 @@
-package jogo;
+package game;
 
 import processing.core.*;
 import tools.SubPlot;
 
-public class Scissors extends GameObject{
+public class Rocks extends GameObject{
 
     private PApplet parent;
     private SubPlot plt;
-    private String path = "\\java\\imagens\\tesoura.png";
+    private final String path = "./java/images/pedra.png";
 
-    protected Scissors(GameObject o, boolean mutate, PApplet parent, SubPlot plt) {
+    protected Rocks(GameObject o, boolean mutate, PApplet parent, SubPlot plt) {
         super(o, mutate, parent, plt);
         this.parent = parent;
         this.plt = plt;
@@ -17,7 +17,7 @@ public class Scissors extends GameObject{
         this.emoji = parent.loadImage(path);
     }
 
-    protected Scissors(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet parent) {
+    protected Rocks(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet parent) {
         super(pos, mass, radius, color, plt, parent);
         this.parent = parent;
         this.plt = plt;
@@ -39,9 +39,10 @@ public class Scissors extends GameObject{
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
         if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal() || patch.getEstado() == GameConstants.PatchType.WATER.ordinal()){
             energy = -1f;
-        } else if (patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal()){
+        } else if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
             energy -= 1f;
-        }
+        } else if (patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal())
+            energy += 2f;
     }
 
 }

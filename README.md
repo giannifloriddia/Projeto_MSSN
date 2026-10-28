@@ -63,7 +63,7 @@ Agent movement and decision-making are governed by a Boid physics model.
 ├── java/
 │   ├── src/
 │   │   ├── ca/          # Cellular Automata classes for terrain generation
-│   │   ├── jogo/        # Core game logic, agent classes (Rocks, Papers, Scissors), and population management
+│   │   ├── game/        # Core game logic, agent classes (Rocks, Papers, Scissors), and population management
 │   │   ├── physics/     # Boid physics, behaviors (Wander, Avoid), and DNA
 │   │   ├── setup/       # Main application entry point and Processing setup
 │   │   └── tools/       # Utility classes (SubPlot, PopulationLogger, etc.)

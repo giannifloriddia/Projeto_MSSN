@@ -1,7 +1,6 @@
-package jogo;
+package game;
 
 import ca.AutomatoCelular;
-import ca.MajorityCA;
 import ca.MajorityCell;
 
 public class GamePatch extends MajorityCell {

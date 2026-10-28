@@ -1,4 +1,4 @@
-package jogo;
+package game;
 public class GameConstants {
     //Players
     public static String Player1;

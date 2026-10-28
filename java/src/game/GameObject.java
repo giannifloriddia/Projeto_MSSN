@@ -1,4 +1,4 @@
-package jogo;
+package game;
 
 import physics.Behavior;
 import physics.Boid;
@@ -49,7 +49,7 @@ public abstract class GameObject extends Boid implements IObjects{
         else if (this instanceof  Rocks)
             o = new Rocks(this, false, p, plt);
         else
-            System.out.println("AVISO: Objeto" + o.getClass() + " não pode ser reproduzido!");
+            System.out.println("WARNING: Object" + o.getClass() + " can't be reproduced!");
         return o;
     }
 
@@ -71,10 +71,12 @@ public abstract class GameObject extends Boid implements IObjects{
             p.imageMode(PApplet.CENTER);
             p.image(emoji, 0, 0);
         } else {
-            System.out.println("AVISO: Imagens não carregadas!");
+            throw new RuntimeException("WARNING: Images not loaded correctly, fix path.");
+            /*
             float scaleFactor = .5f;
             p.scale(scaleFactor);
             super.display(p, plt);
+             */
         }
         p.popMatrix();
     }

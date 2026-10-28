@@ -1,4 +1,4 @@
-package jogo;
+package game;
 
 public interface IObjects {
     //public GameObject reproduce(boolean mutate);

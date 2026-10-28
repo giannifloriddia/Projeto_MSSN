@@ -1,7 +1,7 @@
 package setup;
 
-import jogo.GameApp;
-import jogo.GameGUI;
+import game.GameApp;
+import game.GameGUI;
 import processing.core.PApplet;
 
 public class ProcessingSetup extends PApplet {

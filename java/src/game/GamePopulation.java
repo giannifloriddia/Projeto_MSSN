@@ -1,4 +1,4 @@
-package jogo;
+package game;
 
 import physics.AvoidObstacle;
 import physics.Body;

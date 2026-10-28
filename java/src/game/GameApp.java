@@ -1,4 +1,4 @@
-package jogo;
+package game;
 
 import processing.core.PApplet;
 import setup.IProcessingApp;

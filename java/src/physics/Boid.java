@@ -1,13 +1,12 @@
 package physics;
 
-import physics.Body;
 import processing.core.PApplet;
 import processing.core.PConstants;
 import processing.core.PShape;
 import processing.core.PVector;
 import tools.SubPlot;
 
-import jogo.GameConstants;
+import game.GameConstants;
 
 import java.util.ArrayList;
 import java.util.List;
