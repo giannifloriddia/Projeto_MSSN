@@ -1,0 +1,105 @@
+%%
+%% Topic Proposal template for the Artificial Life project.
+%% Based on `sample-sigchi.tex' (acmart), modified for ALife / ISEL.
+%%
+\documentclass[sigplan]{acmart}
+\settopmatter{printacmref=false} % Removes citation information below abstract
+\renewcommand\footnotetextcopyrightpermission[1]{} % removes footnote with conference information
+\usepackage{array}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\graphicspath{{./doc/}{./}}
+
+\begin{document}
+
+\title{Topic Proposal: Evolutionary Dynamics and Multi-Trait Mutation in a Coastal Ecosystem}
+
+\author{Pedro Marques (68054) \quad Gianni Floriddia (67994)}
+\affiliation{%
+ \institution{
+  Artificial Life Course \\
+  Faculty of Sciences of the Univeristy of Lisbon}
+ \city{}
+ \country{}
+ }
+\email{fc68054@alunos.ciencias.ulisboa.pt}
+\email{fc67994@alunos.ciencias.ulisboa.pt}
+
+\begin{abstract}
+This project expands our undergraduate Boid-based Rock-Paper-Scissors simulation into a comprehensive Artificial Life simulation platform. Transitioning from abstract entities to a coastal island biome, we investigate how multi-trait mutation (speed, vision, and biome tolerance) and environmental trade-offs influence non-transitive predator-prey dynamics. By refactoring the software into a research simulator with configurable pre-run parameters, users can observe how natural selection, spatial heterogeneity, and nest-raiding dynamics shape species co-existence, trait convergence, and population stability over time.
+\end{abstract}
+
+\pagestyle{plain} % removes running headers
+
+\maketitle
+
+\section{Background \& Previous Undergraduate Work}
+
+In our Bachelor's project project for \emph{Modelação e Simulação de Sistemas Naturais} (MSSN), we developed an interactive multi-agent simulation that modeled non-transitive cyclic competition based on the classic Rock-Paper-Scissors (RPS) game rules. 
+
+\medskip
+\noindent\textbf{Original System Architecture.} The original application comprised autonomous agents (Boids) operating on a procedurally generated map. The environment was generated using Cellular Automata and structured into discrete patch types, including Water, Grass, Boulders, Obstacles, and Infertile land. Movement was governed by standard steering behaviors and avoid obstacles.
+
+\medskip
+\noindent\textbf{Collision Mechanics \& Controls.} When two agents collided, a deterministic outcome was executed based on their entity type: the winning agent reproduce, spawning a replica, while the losing agent was removed from the environment. A Java Swing interface allowed players to configure starting numbers and toggle terrain damage effects.
+
+\medskip
+\noindent\textbf{Observed Population Dynamics.} Data gathered via our \texttt{PopulationLogger} demonstrated that without environmental hazards, populations entered continuous chaotic cycles (Figure~\ref{fig:original_game}). Because agents possessed identical, unchangeable physical traits, these non-transitive loops inevitably ended in stochastic extinction, where two species died out and the survivor overpopulated the map. When static terrain damage was introduced, survival outcomes shifted based on map geometry, confirming that spatial geography directly impacts ecological competition.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.45\textwidth]{image.png}
+  \caption{Original Bachelor's project interface displaying the cellular automata Boid simulation arena.}
+  \label{fig:original_game}
+\end{figure}
+
+\section{Real-World Framing: Coastal Island Biome}
+
+To transform this abstract model into a biologically relevant Artificial Life study, we reframe the entities and environmental rules into a grounded  \textbf{Coastal Island Food Web}. While retaining the cyclic non-transitive dynamic, entities now represent real-world species contending with realistic biological constraints:
+
+\begin{itemize}
+    \item \textbf{Wading Birds / Herons (formerly Paper):} Predate Vipers. Birds are uniquely capable of wading or swimming across \textbf{Water} patches to reach isolated islets, but they get entangled and die instantly in dense \textbf{Obstacles}.
+    \item \textbf{Vipers / Snakes (formerly Rocks):} Predate Rodents. Snakes gain energy when sun-basking on sun-warmed \textbf{Boulders}, suffer movement friction and visibility energy drain in tall \textbf{Grass}, and drown in \textbf{Water}.
+    \item \textbf{Invasive Rodents / Rats (formerly Scissors):} Instead of engaging adult Birds in direct combat, Rodents exploit a critical ecological vulnerability: \textbf{ground-nest raiding}. Birds nest on the ground near vegetation. Rodents forage through \textbf{Grass} (grazing it down into infertile ground) and raid Bird nests to devour eggs and nestlings. This nest destruction halts Bird reproduction while fueling Rodent population expansion, effectively replacing Birds in the food web. Rodents suffer structural damage on sharp \textbf{Boulders} and drown in \textbf{Water}.
+\end{itemize}
+
+\section{Proposed Simulator Architecture \& Trait Mutation}
+
+In this Master's phase, we shift the project's paradigm from a simple "game" to an \textbf{Interactive Artificial Life Simulator}. Rather than playing a game round, users configure experimental parameters before each simulation run and observe real-time population growth curves.
+
+\medskip
+\noindent\textbf{Configurable Parameter Suite.} The new simulator interface will allow researchers to tweak and test key variables before initiating a run:
+\begin{enumerate}
+    \item \textbf{Initial Population Profiles:} Custom starting densities for Birds, Snakes, and Rodents.
+    \item \textbf{Mutation Control Parameters:} Adjustable Gaussian mutation rates ($\mu$) and variance ($\sigma^2$) applied during offspring inheritance.
+    \item \textbf{Environmental Hazards \& Rates:} Toggling terrain energy costs, obstacle mortality, and grass regeneration intervals (20--60\,s).
+    \item \textbf{Metabolic Trade-off Weights:} Tuning the energy costs associated with physical speed and perception.
+\end{enumerate}
+
+\medskip
+\noindent\textbf{Multi-Trait Gene Mutation.} Agents will no longer share static properties. Instead, each individual possesses a genome encoding continuously evolvable traits:
+\begin{itemize}
+    \item \textbf{Max Speed ($v_{\text{max}}$):} Faster agents capture prey and escape predators more effectively. However, speed carries a cost, requiring fast agents to feed frequently.
+    \item \textbf{Sensing Radius ($r_{\text{sense}}$):} A larger vision cone enables early detection of threats and targets, but incurs higher continuous sensory processing overhead.
+    \item \textbf{Biome Tolerance ($\tau$):} Evolving higher tolerance reduces energy penalties on hostile terrain, balanced by reductions in peak speed.
+\end{itemize}
+
+\section{Key References}
+
+\begin{thebibliography}{9}
+
+\bibitem{gianni}
+Gianni Floriddia: Rock, Paper, Scissors. Available: \url{https://giannifloriddia.com/projects/java/rock-paper-scissors}
+
+\bibitem{pedro}
+Pedro Marques: Rock, Paper, Scissors Simulaion: \url{https://opedromarques.com/projects/RoPaSc}
+
+\bibitem{primer2019}
+Primer. 2019. \emph{Simulating Natural Selection}. YouTube Video. Available: \url{https://www.youtube.com/watch?v=0ZGbIKd0XrM}.
+
+\end{thebibliography}
+
+\medskip
+\noindent\textbf{Use of AI tools.} Generative AI tools were used to assist in structuring LaTeX layout code and refining prose clarity.
+
+\end{document}

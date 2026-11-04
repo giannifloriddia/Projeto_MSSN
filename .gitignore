@@ -1,1 +1,15 @@
 /out/
+
+*.vscode/
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.log
+*.lof
+*.out
+*.synctex.gz
+*.toc
+*-eps-converted-to.pdf
+*.DS_Store
