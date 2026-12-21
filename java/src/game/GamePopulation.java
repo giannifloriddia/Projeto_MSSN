@@ -18,9 +18,9 @@ public class GamePopulation{
     private final List<Egg> eggsList;
     private final double[] window;
     private final boolean mutate = true;
-    private final List<Body> obstaclesScissors;
-    private final List<Body> obstaclesRocks;
-    private final List<Body> obstaclesPapers;
+    private final List<Body> obstaclesRats;
+    private final List<Body> obstaclesVipers;
+    private final List<Body> obstaclesHerons;
     private int count;
     public PopulationLogger logger;
 
@@ -33,13 +33,13 @@ public class GamePopulation{
 
         logger = new PopulationLogger();
 
-        Rat exempleScissor = new Rat(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.RAT_COLOR[0], GameConstants.RAT_COLOR[1], GameConstants.RAT_COLOR[2]), plt, p);
+        Rat exempleRat = new Rat(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.RAT_COLOR[0], GameConstants.RAT_COLOR[1], GameConstants.RAT_COLOR[2]), plt, p);
         Viper exempleViper = new Viper(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.VIPER_COLOR[0], GameConstants.VIPER_COLOR[1], GameConstants.VIPER_COLOR[2]), plt, p);
         Heron exempleHeron = new Heron(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.HERON_COLOR[0], GameConstants.HERON_COLOR[1], GameConstants.HERON_COLOR[2]), plt, p);
 
-        obstaclesScissors = terrain.getObstacles(exempleScissor);
-        obstaclesRocks = terrain.getObstacles(exempleViper);
-        obstaclesPapers = terrain.getObstacles(exempleHeron);
+        obstaclesRats = terrain.getObstacles(exempleRat);
+        obstaclesVipers = terrain.getObstacles(exempleViper);
+        obstaclesHerons = terrain.getObstacles(exempleHeron);
 
         for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++){
             PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
@@ -52,7 +52,7 @@ public class GamePopulation{
             GameObject tesoura = new Rat(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorScissor, plt, p);
             tesoura.addBehavior(new Wander(1));
             tesoura.addBehavior(new AvoidObstacle(50));
-            Eye eye = new Eye(tesoura, obstaclesScissors);
+            Eye eye = new Eye(tesoura, obstaclesRats);
             tesoura.setEye(eye);
             allObjects.add(tesoura);
         }
@@ -67,7 +67,7 @@ public class GamePopulation{
             GameObject pedra = new Viper(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorRock, plt, p);
             pedra.addBehavior(new Wander(1));
             pedra.addBehavior(new AvoidObstacle(50));
-            Eye eye = new Eye(pedra, obstaclesRocks);
+            Eye eye = new Eye(pedra, obstaclesVipers);
             pedra.setEye(eye);
             allObjects.add(pedra);
         }
@@ -82,7 +82,7 @@ public class GamePopulation{
             GameObject papel = new Heron(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorPaper, plt, p);
             papel.addBehavior(new Wander(1));
             papel.addBehavior(new AvoidObstacle(50));
-            Eye eye = new Eye(papel, obstaclesPapers);
+            Eye eye = new Eye(papel, obstaclesHerons);
             papel.setEye(eye);
             allObjects.add(papel);
         }
@@ -90,7 +90,7 @@ public class GamePopulation{
     }
 
     public void update(float dt, GameTerrain terrain){
-        logger.logPopulation(getNumRock(), getNumPaper(), getNumScizor());
+        logger.logPopulation(getNumVipers(), getNumHeron(), getNumRats());
         layEgg();
         move(terrain, dt);
         eat(terrain);
@@ -232,7 +232,7 @@ public class GamePopulation{
         return firstObject;
     }
 
-    public int getNumRock(){
+    public int getNumVipers(){
         int num = 0;
         for (GameObject o : allObjects){
             if (o instanceof Viper)
@@ -241,7 +241,7 @@ public class GamePopulation{
         return num;
     }
 
-    public int getNumScizor(){
+    public int getNumRats(){
         int num = 0;
         for (GameObject o : allObjects){
             if (o instanceof Rat)
@@ -250,7 +250,7 @@ public class GamePopulation{
         return num;
     }
 
-    public int getNumPaper(){
+    public int getNumHeron(){
         int num = 0;
         for (GameObject o : allObjects){
             if (o instanceof Heron)
@@ -263,9 +263,9 @@ public class GamePopulation{
 
         if (checkFinalWinner() == null && count == 0) {
             System.out.println("Numero de objetos: " + getNumObjects());
-            System.out.println("Numero de objetos de papel: " + getNumPaper());
-            System.out.println("Numero de objetos de pedra: " + getNumRock());
-            System.out.println("Numero de objetos de tesoura: " + getNumScizor());
+            System.out.println("Numero de objetos de papel: " + getNumHeron());
+            System.out.println("Numero de objetos de pedra: " + getNumVipers());
+            System.out.println("Numero de objetos de tesoura: " + getNumRats());
             System.out.println("-------------------------------------------------");
         } else if (count == 0) {
             System.out.println("Vencedor final: " + checkPlayerWinner() + " (" + checkFinalWinner().getClass().getSimpleName() + ")");
