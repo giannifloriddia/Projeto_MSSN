@@ -10,7 +10,7 @@ import static game.GameConstants.TIME_TO_HATCH;
 public class Egg {
 
     private final PImage emoji;
-    private PVector pos;
+    private final PVector pos;
     private long startTimer;
     private final GameObject parentObject;
     private boolean hasHatched = false;
@@ -19,7 +19,7 @@ public class Egg {
         String path = "./java/images/eggs.png";
         this.emoji = parent.loadImage(path);
         this.parentObject = o;
-        this.pos = o.getPos();
+        this.pos = o.getPos().copy();
         this.startTimer = System.currentTimeMillis();
     }
 
