@@ -7,7 +7,7 @@ public class Viper extends GameObject{
 
     private PApplet parent;
     private SubPlot plt;
-    private final String path = "./java/images/pedra.png";
+    private final String path = "./java/images/viper.png";
 
     protected Viper(GameObject o, boolean mutate, PApplet parent, SubPlot plt) {
         super(o, mutate, parent, plt);

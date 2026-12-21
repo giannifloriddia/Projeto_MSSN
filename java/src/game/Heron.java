@@ -8,7 +8,7 @@ public class Heron extends GameObject {
 
     private PApplet parent;
     private SubPlot plt;
-    private final String path = "./java/images/papel.png";
+    private final String path = "./java/images/heron.png";
 
     protected Heron(GameObject o, boolean mutate, PApplet parent, SubPlot plt) {
         super(o, mutate, parent, plt);
