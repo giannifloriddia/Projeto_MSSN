@@ -3,13 +3,13 @@ package game;
 import processing.core.*;
 import tools.SubPlot;
 
-public class Rocks extends GameObject{
+public class Viper extends GameObject{
 
     private PApplet parent;
     private SubPlot plt;
     private final String path = "./java/images/pedra.png";
 
-    protected Rocks(GameObject o, boolean mutate, PApplet parent, SubPlot plt) {
+    protected Viper(GameObject o, boolean mutate, PApplet parent, SubPlot plt) {
         super(o, mutate, parent, plt);
         this.parent = parent;
         this.plt = plt;
@@ -17,7 +17,7 @@ public class Rocks extends GameObject{
         this.emoji = parent.loadImage(path);
     }
 
-    protected Rocks(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet parent) {
+    protected Viper(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet parent) {
         super(pos, mass, radius, color, plt, parent);
         this.parent = parent;
         this.plt = plt;

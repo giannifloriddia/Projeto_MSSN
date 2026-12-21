@@ -39,7 +39,7 @@ public class GameTerrain extends MajorityCA {
         List<Body> bodies = new ArrayList<Body>();
         for (int i = 0; i < GameConstants.NROWS; i++){
             for (int j = 0; j < GameConstants.NCOLS; j++) {
-                if (objeto instanceof Scissors  || objeto instanceof Rocks){
+                if (objeto instanceof Rat || objeto instanceof Viper){
                     if (celulas[i][j].getEstado() == GameConstants.PatchType.OBSTACLES.ordinal() || celulas[i][j].getEstado() == GameConstants.PatchType.WATER.ordinal()){
                         Body b = new Body(this.getCenterCell(i, j));
                         bodies.add(b);

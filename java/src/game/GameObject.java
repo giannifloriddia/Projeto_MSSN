@@ -41,13 +41,13 @@ public abstract class GameObject extends Boid implements IObjects{
     }
 
     public GameObject reproduce(PApplet p, SubPlot plt) {
-        GameObject o = new Rocks(this, false, p, plt);
-        if (this instanceof Scissors)
-            o = new Scissors(this, false, p , plt);
-        else if (this instanceof Papers)
-            o = new Papers(this, false, p, plt);
-        else if (this instanceof  Rocks)
-            o = new Rocks(this, false, p, plt);
+        GameObject o = new Viper(this, false, p, plt);
+        if (this instanceof Rat)
+            o = new Rat(this, false, p , plt);
+        else if (this instanceof Heron)
+            o = new Heron(this, false, p, plt);
+        else if (this instanceof Viper)
+            o = new Viper(this, false, p, plt);
         else
             System.out.println("WARNING: Object" + o.getClass() + " can't be reproduced!");
         return o;
