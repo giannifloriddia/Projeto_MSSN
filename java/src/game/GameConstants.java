@@ -34,7 +34,8 @@ public class GameConstants {
     public static int[] HERON_COLOR = {244, 243, 239};
     public static int[] RAT_COLOR = {205, 92, 92};
 
-    public final static long TIME_TO_HATCH = 500;
+    public final static long TIME_TO_HATCH = 5000;
+    public final static long TIME_TO_LAY_EGG = 5000;
 
     /*
         public final static int INIT_ROCK_POPULATION = 25;

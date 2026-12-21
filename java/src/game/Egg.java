@@ -9,13 +9,14 @@ import static game.GameConstants.TIME_TO_HATCH;
 
 public class Egg {
 
-    private final String path = "./java/images/eggs.png";
     private final PImage emoji;
-    protected PVector pos;
-    private final long startTimer;
+    private PVector pos;
+    private long startTimer;
     private final GameObject parentObject;
+    private boolean hasHatched = false;
 
     public Egg(GameObject o, PApplet parent) {
+        String path = "./java/images/eggs.png";
         this.emoji = parent.loadImage(path);
         this.parentObject = o;
         this.pos = o.getPos();
@@ -23,13 +24,12 @@ public class Egg {
     }
 
     public void display(PApplet p, SubPlot plt) {
-        System.out.println("Chegou aqui!");
         p.pushMatrix();
         float[] pp = plt.getPixelCoord(pos.x, pos.y);
         p.translate(pp[0], pp[1]);
 
         if (emoji != null) {
-            float scaleFactor = .25f;
+            float scaleFactor = .2f;
             p.scale(scaleFactor);
             p.imageMode(PApplet.CENTER);
             p.image(emoji, 0, 0);
@@ -39,12 +39,19 @@ public class Egg {
         p.popMatrix();
     }
 
-    public Heron hatch(PApplet p, SubPlot plt) {
+    public GameObject hatch(PApplet p, SubPlot plt) {
         if (System.currentTimeMillis() - startTimer >= TIME_TO_HATCH) {
             if (parentObject instanceof Heron) {
+                hasHatched = true;
+                startTimer = System.currentTimeMillis();
                 return new Heron(parentObject, false, p, plt);
             }
         }
         return null;
     }
+
+    public boolean getHasHatched() {
+        return hasHatched;
+    }
+
 }

@@ -159,7 +159,7 @@ public class AutomatoCelular {
 
     public Celula pixel2Celula(float x, float y){
         int linha = (int)((y-ymin)/alturaCelula);
-        int coluna = (int)((x-xmin)/alturaCelula);
+        int coluna = (int)((x-xmin)/larguraCelula);
         if(linha >= numLinhas)
             linha = numLinhas-1;
         if(coluna >= numColunas)

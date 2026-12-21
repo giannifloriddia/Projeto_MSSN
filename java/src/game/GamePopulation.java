@@ -12,6 +12,8 @@ import tools.SubPlot;
 import java.util.ArrayList;
 import java.util.List;
 
+import static game.GameConstants.TIME_TO_LAY_EGG;
+
 public class GamePopulation{
 
     private final List<GameObject> allObjects;
@@ -23,13 +25,15 @@ public class GamePopulation{
     private final List<Body> obstaclesHerons;
     private int count;
     public PopulationLogger logger;
+    public long timer;
 
     public GamePopulation(PApplet p, SubPlot plt, GameTerrain terrain){
 
         window = plt.getWindow();
-        allObjects = new ArrayList<GameObject>();
+        allObjects = new ArrayList<>();
         this.count = 0;
-        this.eggsList = new ArrayList<Egg>();
+        this.eggsList = new ArrayList<>();
+        this.timer = System.currentTimeMillis();
 
         logger = new PopulationLogger();
 
@@ -89,10 +93,11 @@ public class GamePopulation{
 
     }
 
-    public void update(float dt, GameTerrain terrain){
+    public void update(float dt, GameTerrain terrain, PApplet p, SubPlot plt){
         logger.logPopulation(getNumVipers(), getNumHeron(), getNumRats());
         layEgg();
-        move(terrain, dt);
+        hatchEgg(p, plt);
+        move(dt);
         eat(terrain);
         if (GameConstants.DAMAGE_ON)
             energy_consumption(dt, terrain);
@@ -100,15 +105,25 @@ public class GamePopulation{
     }
 
     public void layEgg() {
-        for (GameObject o : allObjects) {
-            if (o instanceof Heron) {
-                Egg egg = ((Heron) o).placeEgg();
-                eggsList.add(egg);
+        if (System.currentTimeMillis() - timer >= TIME_TO_LAY_EGG) {
+            for (GameObject o : allObjects) {
+                if (o instanceof Heron) {
+                    Egg egg = ((Heron) o).placeEgg();
+                    eggsList.add(egg);
+                    timer = System.currentTimeMillis();
+                }
             }
         }
     }
 
-    private void move(GameTerrain terrain, float dt){
+    public void hatchEgg(PApplet p, SubPlot plt) {
+        for (Egg egg : eggsList) {
+            GameObject heron = egg.hatch(p, plt);
+            if (heron != null)
+                allObjects.add(heron);
+        }
+    }
+    private void move(float dt){
         for(GameObject o : allObjects)
             o.applyBehaviors(dt);
     }
@@ -130,6 +145,11 @@ public class GamePopulation{
             if (o.die()){
                 allObjects.remove(o);
             }
+        }
+        for (int i = eggsList.size()-1; i>= 0; i--){
+            Egg egg = eggsList.get(i);
+            if (egg.getHasHatched())
+                eggsList.remove(egg);
         }
     }
 
@@ -222,7 +242,7 @@ public class GamePopulation{
             return null;
         }
 
-        GameObject firstObject = allObjects.get(0);
+        GameObject firstObject = allObjects.getFirst();
         for (GameObject obj : allObjects) {
             if (!obj.getClass().equals(firstObject.getClass())) {
                 return null;
@@ -273,7 +293,7 @@ public class GamePopulation{
             logger.printLog();
             count++;
         } else {
-            alertWinner(checkPlayerWinner(), p);
+            alertWinner(p);
         }
 
     }
@@ -295,7 +315,7 @@ public class GamePopulation{
             return "Empate";
     }
 
-    public void alertWinner(String vencedor, PApplet p){
+    public void alertWinner(PApplet p){
         p.pushStyle();
         p.fill(255.0F, 0.0F, 0.0F);
         p.textSize(24.0F);

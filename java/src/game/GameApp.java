@@ -25,7 +25,7 @@ public class GameApp implements IProcessingApp {
     @Override
     public void draw(PApplet p, float dt) {
         gt.regenerate();
-        population.update(dt, gt);
+        population.update(dt, gt, p, plt);
 
         population.objectColisions(p ,plt, gt);
         gt.display(p);
