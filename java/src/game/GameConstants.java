@@ -11,7 +11,7 @@ public class GameConstants {
     public final static int NROWS = 45, NCOLS = 60;
     public final static int radius = 2;
 
-    public static enum PatchType{
+    public enum PatchType{
         WATER, OBSTACLES, FERTILE, GRASS, ROCKS, UNFERTILE
     }
 

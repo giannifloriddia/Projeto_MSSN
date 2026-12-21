@@ -12,23 +12,24 @@ import java.awt.event.ActionListener;
 public class GameGUI extends JPanel{
 
     private static IProcessingApp app;
-    private JFrame frame;
+    private final JFrame frame;
     private ImageIcon icon;
 
-    private int width, height;
-    private JButton btnStart;
-    private JRadioButton btnSound;
-    private JRadioButton btndano;
-    private JComboBox comboBoxPly1;
-    private JComboBox comboBoxPly2;
-    private JTextArea numObjects;
+    private final int width;
+    private final int height;
+    private final JButton btnStart;
+    private final JRadioButton btnSound;
+    private final JRadioButton btndano;
+    private final JComboBox comboBoxPly1;
+    private final JComboBox comboBoxPly2;
+    private final JTextArea numObjects;
     String[] opcoes = {"Pedra", "Papel", "Tesoura"};
 
     public GameGUI(int width, int height, IProcessingApp app) {
         frame=new JFrame();
         this.width=width;
         this.height=height;
-        this.app=app;
+        GameGUI.app =app;
         btnStart=new JButton("Play");
         btnSound=new JRadioButton("Sound");
         btndano=new JRadioButton("Dano do Terreno");

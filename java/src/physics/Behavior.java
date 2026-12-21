@@ -1,7 +1,5 @@
 package physics;
 
-import processing.core.PVector;
-
 public abstract class Behavior implements IBehavior{
     protected float weight;
 
@@ -9,14 +7,13 @@ public abstract class Behavior implements IBehavior{
         this.weight = weight;
     }
 
+    @Override
+    public float getWeight() {
+        return weight;
+    }
 
     @Override
     public void setWeight(float weight) {
         this.weight = weight;
-    }
-
-    @Override
-    public float getWeight() {
-        return weight;
     }
 }

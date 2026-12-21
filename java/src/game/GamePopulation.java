@@ -14,10 +14,12 @@ import java.util.List;
 
 public class GamePopulation{
 
-    private List<GameObject> allObjects;
-    private double[] window;
-    private boolean mutate = true;
-    private List<Body> obstaclesScissors,obstaclesRocks,obstaclesPapers;
+    private final List<GameObject> allObjects;
+    private final double[] window;
+    private final boolean mutate = true;
+    private final List<Body> obstaclesScissors;
+    private final List<Body> obstaclesRocks;
+    private final List<Body> obstaclesPapers;
     private int count;
     public PopulationLogger logger;
 

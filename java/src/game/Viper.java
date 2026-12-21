@@ -1,12 +1,13 @@
 package game;
 
-import processing.core.*;
+import processing.core.PApplet;
+import processing.core.PVector;
 import tools.SubPlot;
 
 public class Viper extends GameObject{
 
-    private PApplet parent;
-    private SubPlot plt;
+    private final PApplet parent;
+    private final SubPlot plt;
     private final String path = "./java/images/viper.png";
 
     protected Viper(GameObject o, boolean mutate, PApplet parent, SubPlot plt) {

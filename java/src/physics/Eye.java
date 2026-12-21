@@ -8,10 +8,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class Eye {
-    private List<Body> allTrackingBodies;
+    private final List<Body> allTrackingBodies;
     private List<Body> farSight;
     private List<Body> nearSight;
-    private Boid me;
+    private final Boid me;
     protected Body target;
 
     public Eye(Boid me, List<Body> allTrackingBodies) {

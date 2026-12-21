@@ -2,7 +2,7 @@ package tools;
 
 public class CustomRandomGenerator {
 
-    private double[] cdf;
+    private final double[] cdf;
 
     public CustomRandomGenerator(double[] pmf){
         cdf = new double[pmf.length];

@@ -1,16 +1,13 @@
 package tools;
 
-import processing.core.PApplet;
-import processing.core.PVector;
-
-public class SubPlot 
+public class SubPlot
 {		
-	private double[] window;
-	private float[] viewport;
-	private double mx;
-	private double bx;
-	private double my;
-	private double by;
+	private final double[] window;
+	private final float[] viewport;
+	private final double mx;
+	private final double bx;
+	private final double my;
+	private final double by;
 
 	public SubPlot(double[] window, float[] viewport, float fullwidth, float fullheight)
 	{

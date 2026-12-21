@@ -1,12 +1,13 @@
 package game;
 
-import processing.core.*;
+import processing.core.PApplet;
+import processing.core.PVector;
 import tools.SubPlot;
 
 public class Rat extends GameObject{
 
-    private PApplet parent;
-    private SubPlot plt;
+    private final PApplet parent;
+    private final SubPlot plt;
     private final String path = "./java/images/rat.png";
 
     protected Rat(GameObject o, boolean mutate, PApplet parent, SubPlot plt) {

@@ -2,7 +2,7 @@ package game;
 
 public interface IObjects {
     //public GameObject reproduce(boolean mutate);
-    public void eat(GameTerrain terrain);
-    public void energy_consuption(float dt, GameTerrain terrain);
-    public boolean die();
+    void eat(GameTerrain terrain);
+    void energy_consuption(float dt, GameTerrain terrain);
+    boolean die();
 }

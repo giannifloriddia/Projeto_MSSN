@@ -6,7 +6,7 @@ import tools.SubPlot;
 
 public class GameApp implements IProcessingApp {
 
-    private float[] viewport = {0f, 0f, 1f, 1f};
+    private final float[] viewport = {0f, 0f, 1f, 1f};
     private SubPlot plt;
     private GameTerrain gt;
     private GamePopulation population;

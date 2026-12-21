@@ -11,10 +11,10 @@ public class AutomatoCelular {
     protected int numLinhas,numColunas,numEstados,raioVizinhos;
     protected Celula[][] celulas;
     private int[] cores;
-    private int probabilidade;
+    private final int probabilidade;
     protected float larguraCelula, alturaCelula; //pixels
     protected float xmin, ymin;
-    private SubPlot plt;
+    private final SubPlot plt;
 
 
     public AutomatoCelular(PApplet p, SubPlot plt, int numLinhas , int numColunas , int numEstados , int raioVizinhos, int probabilidade){

@@ -1,25 +1,24 @@
 package physics;
 
+import game.GameConstants;
 import processing.core.PApplet;
 import processing.core.PConstants;
 import processing.core.PShape;
 import processing.core.PVector;
 import tools.SubPlot;
 
-import game.GameConstants;
-
 import java.util.ArrayList;
 import java.util.List;
 
 public class Boid extends Body {
 
-    private SubPlot plt;
+    private final SubPlot plt;
     private PShape shape;
     protected DNA dna;
     protected Eye eye;
     protected List<Behavior> behaviors;
     protected float phiWander;
-    private double[] window;
+    private final double[] window;
     private float sumWeights;
 
     public Boid(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet p) {
@@ -81,9 +80,7 @@ public class Boid extends Body {
     }
 
     public void removeBehavior(Behavior behavior) {
-        if (behaviors.contains(behavior)) {
-            behaviors.remove(behavior);
-        }
+        behaviors.remove(behavior);
         updateSumWeights();
     }
 

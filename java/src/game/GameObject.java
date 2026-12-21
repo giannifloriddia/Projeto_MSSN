@@ -9,11 +9,11 @@ import processing.core.PImage;
 import processing.core.PVector;
 import tools.SubPlot;
 
-public abstract class GameObject extends Boid implements IObjects{
+public abstract class GameObject extends Boid implements IObjects {
     protected float energy;
     protected PImage emoji;
 
-    protected GameObject(GameObject o, boolean mutate, PApplet p, SubPlot plt){
+    protected GameObject(GameObject o, boolean mutate, PApplet p, SubPlot plt) {
         super(o.pos, o.mass, o.radius, o.color, plt, p);
         for (Behavior b : o.behaviors)
             this.addBehavior(b);
@@ -36,20 +36,18 @@ public abstract class GameObject extends Boid implements IObjects{
     }
      */
 
-    public GamePatch getPatch(GameTerrain terrain){
+    public GamePatch getPatch(GameTerrain terrain) {
         return (GamePatch) terrain.world2Cell(pos.x, pos.y);
     }
 
     public GameObject reproduce(PApplet p, SubPlot plt) {
         GameObject o = new Viper(this, false, p, plt);
-        if (this instanceof Rat)
-            o = new Rat(this, false, p , plt);
-        else if (this instanceof Heron)
-            o = new Heron(this, false, p, plt);
-        else if (this instanceof Viper)
-            o = new Viper(this, false, p, plt);
-        else
-            System.out.println("WARNING: Object" + o.getClass() + " can't be reproduced!");
+        switch (this) {
+            case Rat rat -> o = new Rat(this, false, p, plt);
+            case Heron heron -> o = new Heron(this, false, p, plt);
+            case Viper viper -> o = new Viper(this, false, p, plt);
+            default -> System.out.println("WARNING: Object" + o.getClass() + " can't be reproduced!");
+        }
         return o;
     }
 

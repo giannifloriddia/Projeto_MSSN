@@ -5,8 +5,8 @@ import java.io.IOException;
 import java.util.ArrayList;
 
 public class PopulationLogger {
-    private ArrayList<int[]> populationLog;
-    private int logInterval = 1000;
+    private final ArrayList<int[]> populationLog;
+    private final int logInterval = 1000;
     private long lastLogTime;
 
     public PopulationLogger() {

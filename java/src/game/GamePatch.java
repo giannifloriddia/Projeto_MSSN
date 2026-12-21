@@ -5,7 +5,7 @@ import ca.MajorityCell;
 
 public class GamePatch extends MajorityCell {
     private long eatenTime;
-    private int timeToGrow;
+    private final int timeToGrow;
 
     public GamePatch(AutomatoCelular ac, int linha, int coluna, int timeToGrow) {
         super(ac, linha, coluna);
