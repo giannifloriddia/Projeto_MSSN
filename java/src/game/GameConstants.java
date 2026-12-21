@@ -8,7 +8,7 @@ public class GameConstants {
     public final static double[] WINDOW = {0, 10, 0, 10};
 
     //Terrain
-    public final static int NROWS = 45, NCOLS = 60;
+    public final static int NROWS = 60, NCOLS = 75;
     public final static int radius = 2;
 
     public enum PatchType{
@@ -30,9 +30,12 @@ public class GameConstants {
     public final static float INIT_OBJECT_ENERGY = 500f;
     public final static float ENERGY_TOOK_BIOME = 4f;
     public final static int MAX_NUM_OBJECTS = 250;
-    public static int[] ROCK_COLOR = {46, 46, 46};
-    public static int[] PAPER_COLOR = {244, 243, 239};
-    public static int[] SCIZOR_COLOR = {205, 92, 92};
+    public static int[] VIPER_COLOR = {46, 46, 46};
+    public static int[] HERON_COLOR = {244, 243, 239};
+    public static int[] RAT_COLOR = {205, 92, 92};
+
+    public final static long TIME_TO_HATCH = 500;
+
     /*
         public final static int INIT_ROCK_POPULATION = 25;
     public final static int INIT_PAPER_POPULATION = 25;

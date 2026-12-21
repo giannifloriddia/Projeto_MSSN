@@ -15,6 +15,7 @@ import java.util.List;
 public class GamePopulation{
 
     private final List<GameObject> allObjects;
+    private final List<Egg> eggsList;
     private final double[] window;
     private final boolean mutate = true;
     private final List<Body> obstaclesScissors;
@@ -28,12 +29,13 @@ public class GamePopulation{
         window = plt.getWindow();
         allObjects = new ArrayList<GameObject>();
         this.count = 0;
+        this.eggsList = new ArrayList<Egg>();
 
         logger = new PopulationLogger();
 
-        Rat exempleScissor = new Rat(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.SCIZOR_COLOR[0], GameConstants.SCIZOR_COLOR[1], GameConstants.SCIZOR_COLOR[2]), plt, p);
-        Viper exempleViper = new Viper(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.ROCK_COLOR[0], GameConstants.ROCK_COLOR[1], GameConstants.ROCK_COLOR[2]), plt, p);
-        Heron exempleHeron = new Heron(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.PAPER_COLOR[0], GameConstants.PAPER_COLOR[1], GameConstants.PAPER_COLOR[2]), plt, p);
+        Rat exempleScissor = new Rat(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.RAT_COLOR[0], GameConstants.RAT_COLOR[1], GameConstants.RAT_COLOR[2]), plt, p);
+        Viper exempleViper = new Viper(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.VIPER_COLOR[0], GameConstants.VIPER_COLOR[1], GameConstants.VIPER_COLOR[2]), plt, p);
+        Heron exempleHeron = new Heron(new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3])), GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(GameConstants.HERON_COLOR[0], GameConstants.HERON_COLOR[1], GameConstants.HERON_COLOR[2]), plt, p);
 
         obstaclesScissors = terrain.getObstacles(exempleScissor);
         obstaclesRocks = terrain.getObstacles(exempleViper);
@@ -46,7 +48,7 @@ public class GamePopulation{
                 pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
                 patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
             }
-            int colorScissor = p.color(GameConstants.SCIZOR_COLOR[0], GameConstants.SCIZOR_COLOR[1], GameConstants.SCIZOR_COLOR[2]);
+            int colorScissor = p.color(GameConstants.RAT_COLOR[0], GameConstants.RAT_COLOR[1], GameConstants.RAT_COLOR[2]);
             GameObject tesoura = new Rat(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorScissor, plt, p);
             tesoura.addBehavior(new Wander(1));
             tesoura.addBehavior(new AvoidObstacle(50));
@@ -61,7 +63,7 @@ public class GamePopulation{
                 pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
                 patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
             }
-            int colorRock = p.color(GameConstants.ROCK_COLOR[0], GameConstants.ROCK_COLOR[1], GameConstants.ROCK_COLOR[2]);
+            int colorRock = p.color(GameConstants.VIPER_COLOR[0], GameConstants.VIPER_COLOR[1], GameConstants.VIPER_COLOR[2]);
             GameObject pedra = new Viper(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorRock, plt, p);
             pedra.addBehavior(new Wander(1));
             pedra.addBehavior(new AvoidObstacle(50));
@@ -76,7 +78,7 @@ public class GamePopulation{
                 pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
                 patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
             }
-            int colorPaper = p.color(GameConstants.PAPER_COLOR[0], GameConstants.PAPER_COLOR[1], GameConstants.PAPER_COLOR[2]);
+            int colorPaper = p.color(GameConstants.HERON_COLOR[0], GameConstants.HERON_COLOR[1], GameConstants.HERON_COLOR[2]);
             GameObject papel = new Heron(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorPaper, plt, p);
             papel.addBehavior(new Wander(1));
             papel.addBehavior(new AvoidObstacle(50));
@@ -89,11 +91,21 @@ public class GamePopulation{
 
     public void update(float dt, GameTerrain terrain){
         logger.logPopulation(getNumRock(), getNumPaper(), getNumScizor());
+        layEgg();
         move(terrain, dt);
         eat(terrain);
         if (GameConstants.DAMAGE_ON)
             energy_consumption(dt, terrain);
         die();
+    }
+
+    public void layEgg() {
+        for (GameObject o : allObjects) {
+            if (o instanceof Heron) {
+                Egg egg = ((Heron) o).placeEgg();
+                eggsList.add(egg);
+            }
+        }
     }
 
     private void move(GameTerrain terrain, float dt){
@@ -124,6 +136,8 @@ public class GamePopulation{
     public void display(PApplet p, SubPlot plt){
         for (GameObject o : allObjects)
             o.display(p, plt);
+        for (Egg egg : eggsList)
+            egg.display(p, plt);
     }
 
     public int getNumObjects() {

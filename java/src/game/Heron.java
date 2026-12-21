@@ -4,7 +4,7 @@ import processing.core.PApplet;
 import processing.core.PVector;
 import tools.SubPlot;
 
-public class Heron extends GameObject {
+public class Heron extends GameObject implements IOviparos {
 
     private final PApplet parent;
     private final SubPlot plt;
@@ -29,7 +29,7 @@ public class Heron extends GameObject {
     @Override
     public void eat(GameTerrain terrain) {
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
-        if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
+        if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()) {
             energy += GameConstants.ENERGY_TOOK_BIOME;
             patch.setFertile();
         }
@@ -38,11 +38,16 @@ public class Heron extends GameObject {
     @Override
     public void energy_consuption(float dt, GameTerrain terrain) {
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
-        if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal()){
+        if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal()) {
             energy = -1f;
-        } else if (patch.getEstado() == GameConstants.PatchType.WATER.ordinal()){
+        } else if (patch.getEstado() == GameConstants.PatchType.WATER.ordinal()) {
             energy -= 2f;
         }
+    }
+
+    @Override
+    public Egg placeEgg() {
+        return new Egg(this, parent);
     }
 
 }
