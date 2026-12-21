@@ -41,14 +41,16 @@ public abstract class GameObject extends Boid implements IObjects {
     }
 
     public GameObject reproduce(PApplet p, SubPlot plt) {
-        GameObject o = new Viper(this, false, p, plt);
-        switch (this) {
-            case Rat rat -> o = new Rat(this, false, p, plt);
-            case Heron heron -> o = new Heron(this, false, p, plt);
-            case Viper viper -> o = new Viper(this, false, p, plt);
-            default -> System.out.println("WARNING: Object" + o.getClass() + " can't be reproduced!");
+        if (this instanceof Rat) {
+            return new Rat(this, false, p, plt);
+        } else if (this instanceof Heron) {
+            return new Heron(this, false, p, plt);
+        } else if (this instanceof Viper) {
+            return new Viper(this, false, p, plt);
+        } else {
+            System.out.println("WARNING: Object " + this.getClass() + " can't be reproduced!");
+            return null;
         }
-        return o;
     }
 
     @Override
