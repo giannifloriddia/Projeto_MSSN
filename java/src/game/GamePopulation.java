@@ -96,7 +96,7 @@ public class GamePopulation{
 
     public void update(float dt, GameTerrain terrain, PApplet p, SubPlot plt){
         logger.logPopulation(getNumVipers(), getNumHeron(), getNumRats());
-        reproduce(p, plt);
+        reproduce(p, plt, terrain);
         move(dt);
         eat(terrain);
         if (GameConstants.DAMAGE_ON)
@@ -104,17 +104,20 @@ public class GamePopulation{
         die();
     }
 
-    public void reproduce(PApplet p, SubPlot plt) {
+    public void reproduce(PApplet p, SubPlot plt, GameTerrain terrain) {
         ArrayList<GameObject> newObjects = new ArrayList<>();
 
         for (GameObject a : allObjects) {
-            IReproduceable child = a.reproduce(p, plt);
-            if (a instanceof Rat || a instanceof Viper) {
-                if (child instanceof GameObject go) {
-                    newObjects.add(go);
+            if (!(a.getPatch(terrain).getEstado() == GameConstants.PatchType.WATER.ordinal()
+                    ||  a.getPatch(terrain).getEstado() == GameConstants.PatchType.OBSTACLES.ordinal())) {
+                IReproduceable child = a.reproduce(p, plt);
+                if (a instanceof Rat || a instanceof Viper) {
+                    if (child instanceof GameObject go) {
+                        newObjects.add(go);
+                    }
+                } else if (child instanceof Egg egg) {
+                    eggsList.add(egg);
                 }
-            } else if (child instanceof Egg egg) {
-                eggsList.add(egg);
             }
         }
 

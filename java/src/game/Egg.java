@@ -48,6 +48,7 @@ public class Egg implements IReproduceable {
             if (parentObject instanceof Heron) {
                 hasHatched = true;
                 Heron h = new Heron(parentObject, false, p, plt);
+                h.setPos(this.pos.copy());
                 h.setEnergy(GameConstants.REPRO_ENERGY_COST);
                 return h;
             }
