@@ -23,6 +23,10 @@ public class Egg implements IReproduceable {
         this.startTimer = System.currentTimeMillis();
     }
 
+    public GamePatch getPatch(GameTerrain terrain) {
+        return (GamePatch) terrain.world2Cell(pos.x, pos.y);
+    }
+
     public void display(PApplet p, SubPlot plt) {
         p.pushMatrix();
         float[] pp = plt.getPixelCoord(pos.x, pos.y);

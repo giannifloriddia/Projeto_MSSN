@@ -196,22 +196,34 @@ public class GamePopulation{
 
     public void objectColisions(GameTerrain terrain){
         WinnerAndType wins;
-        if (allObjects.size() < GameConstants.MAX_NUM_OBJECTS){
-            for (int i = 0; i < allObjects.size(); i++){
-                GameObject o1 = allObjects.get(i);
-                for (int j = i+1; j< allObjects.size(); j++){
-                    GameObject o2 = allObjects.get(j);
-                    if (o1.getPatch(terrain)==o2.getPatch(terrain)){
-                        wins = winner(o1,o2);
+        for (int i = 0; i < allObjects.size(); i++){
+            GameObject o1 = allObjects.get(i);
+            for (int j = i+1; j< allObjects.size(); j++){
+                GameObject o2 = allObjects.get(j);
+                if (o1.getPatch(terrain)==o2.getPatch(terrain)){
+                    wins = winner(o1,o2);
+                    if (wins != null) {
+                        if (wins.winner() == o1){
+                            allObjects.remove(o2);
+                            o1.energy += wins.cost();
+                        } else if (wins.winner() == o2) {
+                            allObjects.remove(o1);
+                            o2.energy += wins.cost();
+                        }
+                        break;
+                    }
+                }
+            }
+        }
+        for (GameObject o : allObjects) {
+            if (o instanceof Rat) {
+                for (int k = eggsList.size() - 1; k >= 0; k--) {
+                    Egg egg = eggsList.get(k);
+                    if (o.getPatch(terrain) == egg.getPatch(terrain)) {
+                        wins = winner(o, egg);
                         if (wins != null) {
-                            if (wins.winner() == o1){
-                                allObjects.remove(o2);
-                                o1.energy += wins.cost();
-                            } else if (wins.winner() == o2) {
-                                allObjects.remove(o1);
-                                o2.energy += wins.cost();
-                            }
-                            break;
+                            o.energy += wins.cost();
+                            eggsList.remove(k);
                         }
                     }
                 }
