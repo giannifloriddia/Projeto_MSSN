@@ -41,15 +41,20 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
     }
 
     public GameObject reproduce(PApplet p, SubPlot plt) {
-        if (this instanceof Rat) {
-            return new Rat(this, false, p, plt);
-        } else if (this instanceof Heron) {
-            return new Heron(this, false, p, plt);
-        } else if (this instanceof Viper) {
-            return new Viper(this, false, p, plt);
-        } else {
-            System.out.println("WARNING: Object " + this.getClass() + " can't be reproduced!");
-            return null;
+        switch (this) {
+            case Rat rat -> {
+                return new Rat(this, false, p, plt);
+            }
+            case Heron heron -> {
+                return new Heron(this, false, p, plt);
+            }
+            case Viper viper -> {
+                return new Viper(this, false, p, plt);
+            }
+            default -> {
+                System.out.println("WARNING: Object " + this.getClass() + " can't be reproduced!");
+                return null;
+            }
         }
     }
 
@@ -79,6 +84,12 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
              */
         }
         p.popMatrix();
+    }
+
+    public void changeEnergy(float e) {
+        energy += e;
+        if (energy >= GameConstants.MAX_OBJECT_ENERGY)
+            energy = GameConstants.MAX_OBJECT_ENERGY;
     }
 
 }

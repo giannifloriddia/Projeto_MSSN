@@ -36,12 +36,12 @@ public class Viper extends GameObject{
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
         if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal()
                 || patch.getEstado() == GameConstants.PatchType.WATER.ordinal()){
-            energy -= GameConstants.HAZARD_NONLETHAL_DRAIN * dt;
+            changeEnergy(-GameConstants.HAZARD_NONLETHAL_DRAIN * dt);
         } else if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
-            energy -= GameConstants.VIPER_GRASS_DRAIN * dt;
+            changeEnergy(-GameConstants.VIPER_GRASS_DRAIN * dt);
         } else if (patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal()){
             if (this.energy <= GameConstants.VIPER_BASKING_CAP) {
-                energy += GameConstants.VIPER_ROCK_BASKING_GAIN * dt;
+                changeEnergy(GameConstants.VIPER_ROCK_BASKING_GAIN * dt);
             }
         }
     }

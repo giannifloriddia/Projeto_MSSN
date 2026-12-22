@@ -205,10 +205,10 @@ public class GamePopulation{
                     if (wins != null) {
                         if (wins.winner() == o1){
                             allObjects.remove(o2);
-                            o1.energy += wins.cost();
+                            o1.changeEnergy(wins.cost());
                         } else if (wins.winner() == o2) {
                             allObjects.remove(o1);
-                            o2.energy += wins.cost();
+                            o2.changeEnergy(wins.cost());
                         }
                         break;
                     }
@@ -222,7 +222,7 @@ public class GamePopulation{
                     if (o.getPatch(terrain) == egg.getPatch(terrain)) {
                         wins = winner(o, egg);
                         if (wins != null) {
-                            o.energy += wins.cost();
+                            o.changeEnergy(wins.cost());
                             eggsList.remove(k);
                         }
                     }

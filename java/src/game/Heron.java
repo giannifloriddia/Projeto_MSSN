@@ -41,9 +41,9 @@ public class Heron extends GameObject implements IOviparos {
     public void energy_consuption(float dt, GameTerrain terrain) {
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
         if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal()) {
-            energy -= GameConstants.HAZARD_NONLETHAL_DRAIN * dt;
+            changeEnergy(-GameConstants.HAZARD_NONLETHAL_DRAIN * dt);
         } else if (patch.getEstado() == GameConstants.PatchType.WATER.ordinal()) {
-            energy -= GameConstants.HERON_WATER_DRAIN * dt;
+            changeEnergy(-GameConstants.HERON_WATER_DRAIN * dt);
         }
     }
 
