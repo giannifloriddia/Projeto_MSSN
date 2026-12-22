@@ -28,20 +28,22 @@ public class Heron extends GameObject implements IOviparos {
 
     @Override
     public void eat(GameTerrain terrain) {
+        /*
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
         if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()) {
             energy += GameConstants.ENERGY_TOOK_BIOME;
             patch.setFertile();
         }
+       */
     }
 
     @Override
     public void energy_consuption(float dt, GameTerrain terrain) {
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
         if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal()) {
-            energy = -1f;
+            energy -= GameConstants.HAZARD_NONLETHAL_DRAIN;
         } else if (patch.getEstado() == GameConstants.PatchType.WATER.ordinal()) {
-            energy -= 2f;
+            energy -= GameConstants.HERON_WATER_DRAIN ;
         }
     }
 

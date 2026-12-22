@@ -29,7 +29,7 @@ public class Egg implements IReproduceable {
         p.translate(pp[0], pp[1]);
 
         if (emoji != null) {
-            float scaleFactor = .2f;
+            float scaleFactor = .25f;
             p.scale(scaleFactor);
             p.imageMode(PApplet.CENTER);
             p.image(emoji, 0, 0);

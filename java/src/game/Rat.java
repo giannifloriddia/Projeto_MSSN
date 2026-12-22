@@ -30,7 +30,7 @@ public class Rat extends GameObject{
     public void eat(GameTerrain terrain) {
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
         if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
-            energy += GameConstants.ENERGY_TOOK_BIOME;
+            energy += GameConstants.ENERGY_EAT_GRASS;
             patch.setFertile();
         }
     }
@@ -38,10 +38,11 @@ public class Rat extends GameObject{
     @Override
     public void energy_consuption(float dt, GameTerrain terrain) {
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
-        if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal() || patch.getEstado() == GameConstants.PatchType.WATER.ordinal()){
-            energy = -1f;
+        if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal()
+                || patch.getEstado() == GameConstants.PatchType.WATER.ordinal()){
+            energy -= GameConstants.HAZARD_NONLETHAL_DRAIN;
         } else if (patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal()){
-            energy -= 1f;
+            energy -= GameConstants.RAT_ROCK_DRAIN;
         }
     }
 
