@@ -13,3 +13,4 @@
 *.toc
 *-eps-converted-to.pdf
 *.DS_Store
+.idea/misc.xml

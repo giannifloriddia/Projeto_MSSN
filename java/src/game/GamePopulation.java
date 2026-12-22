@@ -95,7 +95,7 @@ public class GamePopulation{
 
     public void update(float dt, GameTerrain terrain, PApplet p, SubPlot plt){
         logger.logPopulation(getNumVipers(), getNumHeron(), getNumRats());
-        layEgg();
+        layEgg(terrain);
         hatchEgg(p, plt);
         move(dt);
         eat(terrain);
@@ -104,13 +104,16 @@ public class GamePopulation{
         die();
     }
 
-    public void layEgg() {
+    public void layEgg(GameTerrain terrain) {
         if (System.currentTimeMillis() - timer >= TIME_TO_LAY_EGG) {
             for (GameObject o : allObjects) {
                 if (o instanceof Heron) {
-                    Egg egg = ((Heron) o).placeEgg();
-                    eggsList.add(egg);
-                    timer = System.currentTimeMillis();
+                    GamePatch patch = (GamePatch) terrain.world2Cell(o.getPos().x, o.getPos().y);
+                    if (!(patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal() || patch.getEstado() == GameConstants.PatchType.WATER.ordinal())) {
+                        Egg egg = ((Heron) o).placeEgg();
+                        eggsList.add(egg);
+                        timer = System.currentTimeMillis();
+                    }
                 }
             }
         }
