@@ -22,7 +22,7 @@ public class AvoidObstacle extends Behavior{
     private float hasObstacle(Boid me){
         for (Body body : me.eye.getFarSight()) {
             PVector r = PVector.sub(body.getPos(), me.getPos());
-            PVector vd = new PVector(me.getVel().y, -me.getPos().x);
+            PVector vd = new PVector(me.getVel().y, -me.getVel().x);
             return PVector.dot(vd, r);
         }
         return 0;
