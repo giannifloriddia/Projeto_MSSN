@@ -41,9 +41,9 @@ public class Viper extends GameObject{
         GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
         if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal()
                 || patch.getEstado() == GameConstants.PatchType.WATER.ordinal()){
-            energy -= GameConstants.HAZARD_NONLETHAL_DRAIN;
+            energy -= GameConstants.HAZARD_NONLETHAL_DRAIN * dt;
         } else if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
-            energy -= GameConstants.VIPER_GRASS_DRAIN;
+            energy -= GameConstants.VIPER_GRASS_DRAIN * dt;
         }
     }
 

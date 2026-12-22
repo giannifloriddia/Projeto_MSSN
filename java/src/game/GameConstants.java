@@ -56,16 +56,16 @@ public class GameConstants {
     public static float SPEED_ENERGY_WEIGHT  = 1.5f;   // w_v: custo * v_max^2
     public static float VISION_ENERGY_WEIGHT = 1.0f;   // w_s: custo * r_sense
     // Efeitos do terreno (por segundo)
-    public final static float HERON_WATER_DRAIN       = 8.0f/5;
-    public final static float VIPER_GRASS_DRAIN       = 6.0f/5;
-    public final static float VIPER_ROCK_BASKING_GAIN = 10.0f/5;
-    public final static float VIPER_BASKING_CAP       = 450.0f/5;
-    public final static float RAT_ROCK_DRAIN          = 6.0f/5;
-    public final static float HAZARD_NONLETHAL_DRAIN  = 60.0f/5;
+    public final static float HERON_WATER_DRAIN       = 8.0f;
+    public final static float VIPER_GRASS_DRAIN       = 6.0f;
+    public final static float VIPER_ROCK_BASKING_GAIN = 10.0f;
+    public final static float VIPER_BASKING_CAP       = 450.0f;
+    public final static float RAT_ROCK_DRAIN          = 6.0f;
+    public final static float HAZARD_NONLETHAL_DRAIN  = 60.0f;
 
     //Alimentação, Predação e Reprodução
     // Ganhos de energia por alimentação / predação
-    public final static float ENERGY_EAT_GRASS = 25f/5;  // substitui/ajusta ENERGY_TOOK_BIOME
+    public final static float ENERGY_EAT_GRASS = 25f;  // substitui/ajusta ENERGY_TOOK_BIOME
     public final static float ENERGY_EAT_EGG   = 120f; // Rat saqueia ninho
     public final static float ENERGY_EAT_RAT   = 150f; // Viper caça Rat
     public final static float ENERGY_EAT_VIPER = 180f; // Heron caça Viper
