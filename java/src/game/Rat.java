@@ -14,7 +14,7 @@ public class Rat extends GameObject{
         super(o, mutate, parent, plt);
         this.parent = parent;
         this.plt = plt;
-        energy = GameConstants.INIT_OBJECT_ENERGY;
+        setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
     }
 
@@ -22,12 +22,18 @@ public class Rat extends GameObject{
         super(pos, mass, radius, color, plt, parent);
         this.parent = parent;
         this.plt = plt;
-        energy = GameConstants.INIT_OBJECT_ENERGY;
+        setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
     }
 
     @Override
-    public GameObject reproduce(PApplet p, SubPlot plt) {
+    public IReproduceable reproduce(PApplet p, SubPlot plt) {
+        if (getEnergy() >= GameConstants.REPRO_ENERGY_THRESHOLD) {
+            changeEnergy(-GameConstants.REPRO_ENERGY_COST);
+            Rat newRat = new Rat(this, false, p, plt);
+            newRat.setEnergy(GameConstants.REPRO_ENERGY_COST);
+            return newRat;
+        }
         return null;
     }
 

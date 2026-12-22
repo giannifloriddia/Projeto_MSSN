@@ -10,7 +10,7 @@ import processing.core.PVector;
 import tools.SubPlot;
 
 public abstract class GameObject extends Boid implements IObjects, IReproduceable {
-    protected float energy;
+    private float energy;
     protected PImage emoji;
 
     protected GameObject(GameObject o, boolean mutate, PApplet p, SubPlot plt) {
@@ -40,16 +40,17 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
         return (GamePatch) terrain.world2Cell(pos.x, pos.y);
     }
 
-    public GameObject reproduce(PApplet p, SubPlot plt) {
+    @Override
+    public IReproduceable reproduce(PApplet p, SubPlot plt) {
         switch (this) {
             case Rat rat -> {
-                return new Rat(this, false, p, plt);
+                return new Rat(rat, false, p, plt);
             }
             case Heron heron -> {
-                return new Heron(this, false, p, plt);
+                return new Heron(heron, false, p, plt);
             }
             case Viper viper -> {
-                return new Viper(this, false, p, plt);
+                return new Viper(viper, false, p, plt);
             }
             default -> {
                 System.out.println("WARNING: Object " + this.getClass() + " can't be reproduced!");
@@ -92,4 +93,11 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
             energy = GameConstants.MAX_OBJECT_ENERGY;
     }
 
+    public void setEnergy(float e) {
+        energy = e;
+    }
+
+    public float getEnergy() {
+        return energy;
+    }
 }

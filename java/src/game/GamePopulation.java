@@ -121,9 +121,9 @@ public class GamePopulation{
 
     public void hatchEgg(PApplet p, SubPlot plt) {
         for (Egg egg : eggsList) {
-            GameObject heron = egg.reproduce(p, plt);
-            if (heron != null)
-                allObjects.add(heron);
+            IReproduceable heron = egg.reproduce(p, plt);
+            if (heron instanceof GameObject go)
+                allObjects.add(go);
         }
     }
     private void move(float dt){

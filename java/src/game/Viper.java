@@ -14,7 +14,7 @@ public class Viper extends GameObject{
         super(o, mutate, parent, plt);
         this.parent = parent;
         this.plt = plt;
-        energy = GameConstants.INIT_OBJECT_ENERGY;
+        setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
     }
 
@@ -22,8 +22,19 @@ public class Viper extends GameObject{
         super(pos, mass, radius, color, plt, parent);
         this.parent = parent;
         this.plt = plt;
-        energy = GameConstants.INIT_OBJECT_ENERGY;
+        setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
+    }
+
+    @Override
+    public IReproduceable reproduce(PApplet p, SubPlot plt) {
+        if (getEnergy() >= GameConstants.REPRO_ENERGY_THRESHOLD) {
+            changeEnergy(-GameConstants.REPRO_ENERGY_COST);
+            Viper newViper = new Viper(this, false, p, plt);
+            newViper.setEnergy(GameConstants.REPRO_ENERGY_COST);
+            return newViper;
+        }
+        return null;
     }
 
     @Override
@@ -40,7 +51,7 @@ public class Viper extends GameObject{
         } else if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
             changeEnergy(-GameConstants.VIPER_GRASS_DRAIN * dt);
         } else if (patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal()){
-            if (this.energy <= GameConstants.VIPER_BASKING_CAP) {
+            if (getEnergy() <= GameConstants.VIPER_BASKING_CAP) {
                 changeEnergy(GameConstants.VIPER_ROCK_BASKING_GAIN * dt);
             }
         }
