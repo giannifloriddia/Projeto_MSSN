@@ -10,6 +10,7 @@ import tools.PopulationLogger;
 import tools.SubPlot;
 
 import java.util.ArrayList;
+import java.util.Iterator;
 import java.util.List;
 
 import static game.GameConstants.TIME_TO_LAY_EGG;
@@ -95,8 +96,7 @@ public class GamePopulation{
 
     public void update(float dt, GameTerrain terrain, PApplet p, SubPlot plt){
         logger.logPopulation(getNumVipers(), getNumHeron(), getNumRats());
-        layEgg(terrain);
-        hatchEgg(p, plt);
+        reproduce(p, plt);
         move(dt);
         eat(terrain);
         if (GameConstants.DAMAGE_ON)
@@ -104,26 +104,32 @@ public class GamePopulation{
         die();
     }
 
-    public void layEgg(GameTerrain terrain) {
-        if (System.currentTimeMillis() - timer >= TIME_TO_LAY_EGG) {
-            for (GameObject o : allObjects) {
-                if (o instanceof Heron) {
-                    GamePatch patch = (GamePatch) terrain.world2Cell(o.getPos().x, o.getPos().y);
-                    if (!(patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal() || patch.getEstado() == GameConstants.PatchType.WATER.ordinal())) {
-                        Egg egg = ((Heron) o).placeEgg();
-                        eggsList.add(egg);
-                        timer = System.currentTimeMillis();
-                    }
+    public void reproduce(PApplet p, SubPlot plt) {
+        ArrayList<GameObject> newObjects = new ArrayList<>();
+
+        for (GameObject a : allObjects) {
+            IReproduceable child = a.reproduce(p, plt);
+            if (a instanceof Rat || a instanceof Viper) {
+                if (child instanceof GameObject go) {
+                    newObjects.add(go);
                 }
+            } else if (child instanceof Egg egg) {
+                eggsList.add(egg);
             }
         }
+
+        allObjects.addAll(newObjects);
+        hatchEgg(p, plt);
     }
 
     public void hatchEgg(PApplet p, SubPlot plt) {
+        eggsList.removeIf(Egg::getHasHatched);
+
         for (Egg egg : eggsList) {
             IReproduceable heron = egg.reproduce(p, plt);
-            if (heron instanceof GameObject go)
+            if (heron instanceof GameObject go) {
                 allObjects.add(go);
+            }
         }
     }
     private void move(float dt){

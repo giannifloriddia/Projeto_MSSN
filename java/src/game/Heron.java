@@ -4,6 +4,8 @@ import processing.core.PApplet;
 import processing.core.PVector;
 import tools.SubPlot;
 
+import java.util.Random;
+
 public class Heron extends GameObject implements IOviparos {
 
     private final PApplet parent;
@@ -28,7 +30,7 @@ public class Heron extends GameObject implements IOviparos {
 
     @Override
     public IReproduceable reproduce(PApplet p, SubPlot plt) {
-        if (getEnergy() >= GameConstants.REPRO_ENERGY_THRESHOLD) {
+        if (getEnergy() >= GameConstants.REPRO_ENERGY_THRESHOLD && p.random(1) < GameConstants.PROB_LAY_EGG) {
             changeEnergy(-GameConstants.REPRO_ENERGY_COST);
             return new Egg(this, p);
         }

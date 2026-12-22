@@ -47,8 +47,9 @@ public class Egg implements IReproduceable {
         if (System.currentTimeMillis() - startTimer >= TIME_TO_HATCH) {
             if (parentObject instanceof Heron) {
                 hasHatched = true;
-                startTimer = System.currentTimeMillis();
-                return new Heron(parentObject, false, p, plt);
+                Heron h = new Heron(parentObject, false, p, plt);
+                h.setEnergy(GameConstants.REPRO_ENERGY_COST);
+                return h;
             }
         }
         return null;
