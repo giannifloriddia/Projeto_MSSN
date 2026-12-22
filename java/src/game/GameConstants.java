@@ -36,6 +36,9 @@ public class GameConstants {
 
     public final static long TIME_TO_HATCH = 5000;
     public final static long TIME_TO_LAY_EGG = 5000;
+    public final static float BASE_METABOLIC_COST = 2.0f;
+    public final static float HERON_DAMAGE_WATER = 5000;
+    public final static float A = 5000;
 
     /*
         public final static int INIT_ROCK_POPULATION = 25;

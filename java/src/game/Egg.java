@@ -7,7 +7,7 @@ import tools.SubPlot;
 
 import static game.GameConstants.TIME_TO_HATCH;
 
-public class Egg {
+public class Egg implements IReproduceable {
 
     private final PImage emoji;
     private final PVector pos;
@@ -39,7 +39,7 @@ public class Egg {
         p.popMatrix();
     }
 
-    public GameObject hatch(PApplet p, SubPlot plt) {
+    public GameObject reproduce(PApplet p, SubPlot plt) {
         if (System.currentTimeMillis() - startTimer >= TIME_TO_HATCH) {
             if (parentObject instanceof Heron) {
                 hasHatched = true;

@@ -121,7 +121,7 @@ public class GamePopulation{
 
     public void hatchEgg(PApplet p, SubPlot plt) {
         for (Egg egg : eggsList) {
-            GameObject heron = egg.hatch(p, plt);
+            GameObject heron = egg.reproduce(p, plt);
             if (heron != null)
                 allObjects.add(heron);
         }
@@ -195,7 +195,7 @@ public class GamePopulation{
     }
 
     public void objectColisions(PApplet p, SubPlot plt, GameTerrain terrain){
-        GameObject wins;
+        IReproduceable wins;
         if (allObjects.size() < GameConstants.MAX_NUM_OBJECTS){
             for (int i = 0; i < allObjects.size(); i++){
                 GameObject o1 = allObjects.get(i);
@@ -205,10 +205,9 @@ public class GamePopulation{
                         wins = winner(o1,o2);
                         if (wins == o1){
                             allObjects.remove(o2);
-                            allObjects.add(wins.reproduce(p, plt));
+
                         } else if (wins == o2) {
                             allObjects.remove(o1);
-                            allObjects.add(wins.reproduce(p, plt));
                         }
                         break;
                     }
@@ -217,23 +216,25 @@ public class GamePopulation{
         }
     }
 
-    private GameObject winner(GameObject o1, GameObject o2){
+    private IReproduceable winner(IReproduceable o1, IReproduceable o2){
         if (o1 instanceof Heron){
-            if(o2 instanceof Rat){
-                return o2;
-            } else if (o2 instanceof Viper) {
+            if (o2 instanceof Viper) {
                 return o1;
             }
         } else if (o1 instanceof Rat) {
-            if(o2 instanceof Heron){
-                return o1;
-            } else if (o2 instanceof Viper) {
+            if (o2 instanceof Viper) {
                 return o2;
+            } else if (o2 instanceof Egg) {
+                return o1;
             }
-        } else {
+        } else if (o1 instanceof Viper){
             if(o2 instanceof Rat){
                 return o1;
             } else if (o2 instanceof Heron) {
+                return o2;
+            }
+        } else if (o1 instanceof Egg) {
+            if (o2 instanceof Rat) {
                 return o2;
             }
         }

@@ -9,7 +9,7 @@ import processing.core.PImage;
 import processing.core.PVector;
 import tools.SubPlot;
 
-public abstract class GameObject extends Boid implements IObjects {
+public abstract class GameObject extends Boid implements IObjects, IReproduceable {
     protected float energy;
     protected PImage emoji;
 
