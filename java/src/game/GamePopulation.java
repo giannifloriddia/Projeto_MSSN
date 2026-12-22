@@ -194,8 +194,8 @@ public class GamePopulation{
         return sums;
     }
 
-    public void objectColisions(PApplet p, SubPlot plt, GameTerrain terrain){
-        IReproduceable wins;
+    public void objectColisions(GameTerrain terrain){
+        WinnerAndType wins;
         if (allObjects.size() < GameConstants.MAX_NUM_OBJECTS){
             for (int i = 0; i < allObjects.size(); i++){
                 GameObject o1 = allObjects.get(i);
@@ -203,39 +203,42 @@ public class GamePopulation{
                     GameObject o2 = allObjects.get(j);
                     if (o1.getPatch(terrain)==o2.getPatch(terrain)){
                         wins = winner(o1,o2);
-                        if (wins == o1){
-                            allObjects.remove(o2);
-
-                        } else if (wins == o2) {
-                            allObjects.remove(o1);
+                        if (wins != null) {
+                            if (wins.winner() == o1){
+                                allObjects.remove(o2);
+                                o1.energy += wins.cost();
+                            } else if (wins.winner() == o2) {
+                                allObjects.remove(o1);
+                                o2.energy += wins.cost();
+                            }
+                            break;
                         }
-                        break;
                     }
                 }
             }
         }
     }
 
-    private IReproduceable winner(IReproduceable o1, IReproduceable o2){
+    private WinnerAndType winner(IReproduceable o1, IReproduceable o2){
         if (o1 instanceof Heron){
             if (o2 instanceof Viper) {
-                return o1;
+                return new WinnerAndType(o1, GameConstants.ENERGY_EAT_VIPER);
             }
         } else if (o1 instanceof Rat) {
             if (o2 instanceof Viper) {
-                return o2;
+                return new WinnerAndType(o2, GameConstants.ENERGY_EAT_RAT);
             } else if (o2 instanceof Egg) {
-                return o1;
+                return new WinnerAndType(o1, GameConstants.ENERGY_EAT_EGG);
             }
         } else if (o1 instanceof Viper){
             if(o2 instanceof Rat){
-                return o1;
+                return new WinnerAndType(o1, GameConstants.ENERGY_EAT_RAT);
             } else if (o2 instanceof Heron) {
-                return o2;
+                return new WinnerAndType(o2, GameConstants.ENERGY_EAT_VIPER);
             }
         } else if (o1 instanceof Egg) {
             if (o2 instanceof Rat) {
-                return o2;
+                return new WinnerAndType(o2, GameConstants.ENERGY_EAT_EGG);
             }
         }
         return null;

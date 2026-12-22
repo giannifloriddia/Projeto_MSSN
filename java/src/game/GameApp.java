@@ -27,7 +27,7 @@ public class GameApp implements IProcessingApp {
         gt.regenerate();
         population.update(dt, gt, p, plt);
 
-        population.objectColisions(p ,plt, gt);
+        population.objectColisions(gt);
         gt.display(p);
         population.display(p, plt);
         population.printInfo(p);
