@@ -43,7 +43,7 @@ public class Egg implements IReproduceable {
         p.popMatrix();
     }
 
-    public GameObject reproduce(PApplet p, SubPlot plt) {
+    public GameObject reproduce(float dt, PApplet p, SubPlot plt) {
         if (System.currentTimeMillis() - startTimer >= TIME_TO_HATCH) {
             if (parentObject instanceof Heron) {
                 hasHatched = true;

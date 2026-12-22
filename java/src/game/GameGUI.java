@@ -23,7 +23,7 @@ public class GameGUI extends JPanel{
     private final JComboBox comboBoxPly1;
     private final JComboBox comboBoxPly2;
     private final JTextArea numObjects;
-    String[] opcoes = {"Pedra", "Papel", "Tesoura"};
+    String[] opcoes = {"Vipers", "Birds", "Rats"};
 
     public GameGUI(int width, int height, IProcessingApp app) {
         frame=new JFrame();
@@ -32,7 +32,7 @@ public class GameGUI extends JPanel{
         GameGUI.app =app;
         btnStart=new JButton("Play");
         btnSound=new JRadioButton("Sound");
-        btndano=new JRadioButton("Dano do Terreno");
+        btndano=new JRadioButton("Terrain Damage");
         comboBoxPly1=new JComboBox(opcoes);
         comboBoxPly2=new JComboBox(opcoes);
         numObjects=new JTextArea();
@@ -55,7 +55,7 @@ public class GameGUI extends JPanel{
         gbc.gridx = 0;
         gbc.gridy = 0;
         gbc.gridwidth = 4; // Span across 4 columns
-        frame.add(new JLabel("     Pedra Papel ou Tesoura", JLabel.CENTER), gbc);
+        frame.add(new JLabel("     Vipers Birds or Rats", JLabel.CENTER), gbc);
 
         // Adicionar imagem ao lado direito do Player 1
         gbc.gridx = 2; // Posicionar no próximo espaço após Player 1
@@ -86,7 +86,7 @@ public class GameGUI extends JPanel{
         // NºObjetos row
         gbc.gridx = 0;
         gbc.gridy = 3;
-        frame.add(new JLabel("NºObjetos:"), gbc);
+        frame.add(new JLabel("Number of Animals:"), gbc);
 
         gbc.gridx = 1;
         gbc.fill = GridBagConstraints.HORIZONTAL; // Make the text area expand horizontally
@@ -136,7 +136,7 @@ public class GameGUI extends JPanel{
         ActionListener buttonSoundListener = new ActionListener() {
             @Override
             public void actionPerformed(ActionEvent ae) {
-                System.out.println("desligar/ligar som");
+                System.out.println("ON/OFF Sound");
             }
         };
 

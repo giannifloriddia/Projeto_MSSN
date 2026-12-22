@@ -30,7 +30,7 @@ public class PopulationLogger {
         System.out.println("Population Log:");
         for (int i = 0; i < populationLog.size(); i++) {
             int[] entry = populationLog.get(i);
-            System.out.printf("Time: %d sec -> Rocks: %d; Papers: %d; Scissors: %d%n",
+            System.out.printf("Time: %d sec -> Vipers: %d; Birds: %d; Rats: %d%n",
                     i * logInterval/1000, entry[0], entry[1], entry[2]);
         }
     }
@@ -38,7 +38,7 @@ public class PopulationLogger {
     public void exportToCSV(String fileName) {
         try (FileWriter writer = new FileWriter(fileName)) {
             // Write header
-            writer.append("Time (sec);Rocks;Papers;Scissors\n");
+            writer.append("Time (sec);Vipers;Birds;Rats\n");
 
             // Write each entry
             for (int i = 0; i < populationLog.size(); i++) {

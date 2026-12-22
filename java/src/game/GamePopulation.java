@@ -10,10 +10,7 @@ import tools.PopulationLogger;
 import tools.SubPlot;
 
 import java.util.ArrayList;
-import java.util.Iterator;
 import java.util.List;
-
-import static game.GameConstants.TIME_TO_LAY_EGG;
 
 public class GamePopulation{
 
@@ -96,7 +93,7 @@ public class GamePopulation{
 
     public void update(float dt, GameTerrain terrain, PApplet p, SubPlot plt){
         logger.logPopulation(getNumVipers(), getNumHeron(), getNumRats());
-        reproduce(p, plt, terrain);
+        reproduce(dt, p, plt, terrain);
         move(dt);
         eat(terrain);
         if (GameConstants.DAMAGE_ON)
@@ -104,37 +101,49 @@ public class GamePopulation{
         die();
     }
 
-    public void reproduce(PApplet p, SubPlot plt, GameTerrain terrain) {
+    public void reproduce(float dt, PApplet p, SubPlot plt, GameTerrain terrain) {
         ArrayList<GameObject> newObjects = new ArrayList<>();
 
         for (GameObject a : allObjects) {
+            a.updateCoolDown(dt);
             if (!(a.getPatch(terrain).getEstado() == GameConstants.PatchType.WATER.ordinal()
                     ||  a.getPatch(terrain).getEstado() == GameConstants.PatchType.OBSTACLES.ordinal())) {
-                IReproduceable child = a.reproduce(p, plt);
                 if (a instanceof Rat || a instanceof Viper) {
-                    if (child instanceof GameObject go) {
-                        newObjects.add(go);
+                    if (allObjects.size() + newObjects.size() < GameConstants.MAX_NUM_OBJECTS){
+                        IReproduceable child = a.reproduce(dt, p, plt);
+                        if (child instanceof GameObject go) {
+                            newObjects.add(go);
+                        }
                     }
-                } else if (child instanceof Egg egg) {
-                    eggsList.add(egg);
+                } else if (a instanceof Heron) {
+                    if (eggsList.size() < GameConstants.MAX_NUM_EGGS) {
+                        IReproduceable child = a.reproduce(dt, p, plt);
+                        if (child instanceof Egg egg) {
+                            eggsList.add(egg);
+                        }
+                    }
                 }
             }
         }
 
         allObjects.addAll(newObjects);
-        hatchEgg(p, plt);
+        hatchEgg(dt, p, plt);
     }
 
-    public void hatchEgg(PApplet p, SubPlot plt) {
+    public void hatchEgg(float dt, PApplet p, SubPlot plt) {
         eggsList.removeIf(Egg::getHasHatched);
 
         for (Egg egg : eggsList) {
-            IReproduceable heron = egg.reproduce(p, plt);
+            if (allObjects.size() >= GameConstants.MAX_NUM_OBJECTS)
+                break;
+
+            IReproduceable heron = egg.reproduce(dt, p, plt);
             if (heron instanceof GameObject go) {
                 allObjects.add(go);
             }
         }
     }
+
     private void move(float dt){
         for(GameObject o : allObjects)
             o.applyBehaviors(dt);
@@ -218,6 +227,7 @@ public class GamePopulation{
                         } else if (wins.winner() == o2) {
                             allObjects.remove(o1);
                             o2.changeEnergy(wins.cost());
+                            i--;
                         }
                         break;
                     }
@@ -310,10 +320,10 @@ public class GamePopulation{
     public void printInfo(PApplet p){
 
         if (checkFinalWinner() == null && count == 0) {
-            System.out.println("Numero de objetos: " + getNumObjects());
-            System.out.println("Numero de objetos de papel: " + getNumHeron());
-            System.out.println("Numero de objetos de pedra: " + getNumVipers());
-            System.out.println("Numero de objetos de tesoura: " + getNumRats());
+            System.out.println("Numero de Animais: " + getNumObjects());
+            System.out.println("Numero de Passaros: " + getNumHeron());
+            System.out.println("Numero de Cobras: " + getNumVipers());
+            System.out.println("Numero de Ratos: " + getNumRats());
             System.out.println("-------------------------------------------------");
         } else if (count == 0) {
             System.out.println("Vencedor final: " + checkPlayerWinner() + " (" + checkFinalWinner().getClass().getSimpleName() + ")");
@@ -329,11 +339,11 @@ public class GamePopulation{
     private String checkPlayerWinner(){
         String vencedor = "";
         if (checkFinalWinner() instanceof Heron)
-            vencedor = "Papel";
+            vencedor = "Passaros";
         else if (checkFinalWinner() instanceof Viper)
-            vencedor = "Pedra";
+            vencedor = "Cobras";
         else if (checkFinalWinner() instanceof Rat)
-            vencedor = "Tesoura";
+            vencedor = "Ratos";
 
         if (vencedor.equals(GameConstants.Player1))
             return "Player1";

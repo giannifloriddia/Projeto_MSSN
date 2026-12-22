@@ -27,9 +27,10 @@ public class Viper extends GameObject{
     }
 
     @Override
-    public IReproduceable reproduce(PApplet p, SubPlot plt) {
-        if (getEnergy() >= GameConstants.REPRO_ENERGY_THRESHOLD) {
+    public IReproduceable reproduce(float dt, PApplet p, SubPlot plt) {
+        if (canReproduce()) {
             changeEnergy(-GameConstants.REPRO_ENERGY_COST);
+            resetReproCoolDown();
             Viper newViper = new Viper(this, false, p, plt);
             newViper.setEnergy(GameConstants.REPRO_ENERGY_COST);
             return newViper;

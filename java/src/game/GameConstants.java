@@ -75,7 +75,7 @@ public class GameConstants {
     public final static float REPRO_ENERGY_COST      = 250f;
     public final static float REPRO_COOLDOWN         = 5.0f;
     public final static int   MAX_NUM_EGGS           = 80;
-    public final static float   PROB_LAY_EGG           = 0.1f;
+    public final static float   PROB_LAY_EGG           = 0.3f;
 
     //Comportamentos
     // Steering weights

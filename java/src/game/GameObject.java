@@ -12,6 +12,7 @@ import tools.SubPlot;
 public abstract class GameObject extends Boid implements IObjects, IReproduceable {
     private float energy;
     protected PImage emoji;
+    private float reproCoolDown = 0f;
 
     protected GameObject(GameObject o, boolean mutate, PApplet p, SubPlot plt) {
         super(o.pos, o.mass, o.radius, o.color, plt, p);
@@ -20,6 +21,7 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
         if (o.eye != null)
             eye = new Eye(this, o.eye);
         dna = new DNA(o.dna, mutate);
+        this.reproCoolDown = GameConstants.REPRO_COOLDOWN;
     }
 
     protected GameObject(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet p) {
@@ -36,12 +38,26 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
     }
      */
 
+    public void updateCoolDown(float dt) {
+        if (reproCoolDown > 0f){
+            reproCoolDown -= dt;
+        }
+    }
+
+    public boolean canReproduce() {
+        return energy >= GameConstants.REPRO_ENERGY_THRESHOLD && reproCoolDown <= 0f;
+    }
+
+    public void resetReproCoolDown(){
+        reproCoolDown = GameConstants.REPRO_COOLDOWN;
+    }
+
     public GamePatch getPatch(GameTerrain terrain) {
         return (GamePatch) terrain.world2Cell(pos.x, pos.y);
     }
 
     @Override
-    public IReproduceable reproduce(PApplet p, SubPlot plt) {
+    public IReproduceable reproduce(float dt, PApplet p, SubPlot plt) {
         switch (this) {
             case Rat rat -> {
                 return new Rat(rat, false, p, plt);
@@ -99,5 +115,13 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
 
     public float getEnergy() {
         return energy;
+    }
+
+    public float getReproCoolDown() {
+        return reproCoolDown;
+    }
+
+    public void setReproCoolDown(float reproCoolDown) {
+        this.reproCoolDown = reproCoolDown;
     }
 }

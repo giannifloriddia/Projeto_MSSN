@@ -27,9 +27,10 @@ public class Rat extends GameObject{
     }
 
     @Override
-    public IReproduceable reproduce(PApplet p, SubPlot plt) {
-        if (getEnergy() >= GameConstants.REPRO_ENERGY_THRESHOLD) {
+    public IReproduceable reproduce(float dt, PApplet p, SubPlot plt) {
+        if (canReproduce()) {
             changeEnergy(-GameConstants.REPRO_ENERGY_COST);
+            resetReproCoolDown();
             Rat newRat = new Rat(this, false, p, plt);
             newRat.setEnergy(GameConstants.REPRO_ENERGY_COST);
             return newRat;

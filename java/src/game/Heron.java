@@ -29,9 +29,10 @@ public class Heron extends GameObject implements IOviparos {
     }
 
     @Override
-    public IReproduceable reproduce(PApplet p, SubPlot plt) {
-        if (getEnergy() >= GameConstants.REPRO_ENERGY_THRESHOLD && p.random(1) < GameConstants.PROB_LAY_EGG) {
+    public IReproduceable reproduce(float dt, PApplet p, SubPlot plt) {
+        if (canReproduce() && p.random(1) < GameConstants.PROB_LAY_EGG * dt) {
             changeEnergy(-GameConstants.REPRO_ENERGY_COST);
+            resetReproCoolDown();
             return new Egg(this, p);
         }
         return null;
