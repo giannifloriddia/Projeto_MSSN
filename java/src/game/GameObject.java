@@ -60,13 +60,13 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
     public IReproduceable reproduce(float dt, PApplet p, SubPlot plt) {
         switch (this) {
             case Rat rat -> {
-                return new Rat(rat, false, p, plt);
+                return new Rat(rat, true, p, plt);
             }
             case Heron heron -> {
-                return new Heron(heron, false, p, plt);
+                return new Heron(heron, true, p, plt);
             }
             case Viper viper -> {
-                return new Viper(viper, false, p, plt);
+                return new Viper(viper, true, p, plt);
             }
             default -> {
                 System.out.println("WARNING: Object " + this.getClass() + " can't be reproduced!");

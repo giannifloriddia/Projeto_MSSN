@@ -54,8 +54,21 @@ public class DNA {
     }
 
     private void mutate() {
-        maxSpeed += random(-1, 1);
-        maxSpeed = Math.max(0, maxSpeed);
+
+        float chooseMutation = random(0, 1);
+
+        if (chooseMutation < 0.25f) {
+            maxSpeed += random(-1, 1);
+            maxSpeed = Math.max(0, maxSpeed);
+        } else if (chooseMutation < 50) {
+            visionDistance += random(-1f,1f);
+            visionSafeDistance = Math.max(0, visionDistance);
+        } else if (chooseMutation < 75) {
+            // biome tolerance here
+        } else {
+            // no mutation
+        }
+
     }
 
     public float getMaxSpeed(){

@@ -31,7 +31,7 @@ public class Viper extends GameObject{
         if (canReproduce()) {
             changeEnergy(-GameConstants.REPRO_ENERGY_COST);
             resetReproCoolDown();
-            Viper newViper = new Viper(this, false, p, plt);
+            Viper newViper = new Viper(this, true, p, plt);
             newViper.setEnergy(GameConstants.REPRO_ENERGY_COST);
             return newViper;
         }

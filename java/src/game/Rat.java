@@ -31,7 +31,7 @@ public class Rat extends GameObject{
         if (canReproduce()) {
             changeEnergy(-GameConstants.REPRO_ENERGY_COST);
             resetReproCoolDown();
-            Rat newRat = new Rat(this, false, p, plt);
+            Rat newRat = new Rat(this, true, p, plt);
             newRat.setEnergy(GameConstants.REPRO_ENERGY_COST);
             return newRat;
         }
