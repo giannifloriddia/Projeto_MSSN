@@ -10,6 +10,7 @@ public class DNA {
     public float radiusArrive;
     public float deltaTWander;
     public float radiusWander;
+    public float radiusPursuit;
     public float deltaPhiWander;
 
     public DNA() {
@@ -22,6 +23,7 @@ public class DNA {
         visionAngle = (float) Math.PI * 0.2f;
         //Pursuit
         deltaTPursuit = random(0.5f,1f);
+        radiusPursuit = random(1f,2f);
         //Arrive
         radiusArrive = random(3,5);
         //Wander
@@ -40,6 +42,7 @@ public class DNA {
         visionAngle = dna.visionAngle;
 
         deltaTPursuit = dna.deltaTPursuit;
+        radiusPursuit = dna.radiusPursuit;
         radiusArrive = dna.radiusArrive;
 
         deltaTWander = dna.deltaTWander;

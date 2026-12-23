@@ -1,9 +1,6 @@
 package game;
 
-import physics.AvoidObstacle;
-import physics.Body;
-import physics.Eye;
-import physics.Wander;
+import physics.*;
 import processing.core.PApplet;
 import processing.core.PVector;
 import tools.PopulationLogger;
@@ -51,12 +48,12 @@ public class GamePopulation{
                 patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
             }
             int colorScissor = p.color(GameConstants.RAT_COLOR[0], GameConstants.RAT_COLOR[1], GameConstants.RAT_COLOR[2]);
-            GameObject tesoura = new Rat(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorScissor, plt, p);
-            tesoura.addBehavior(new Wander(1));
-            tesoura.addBehavior(new AvoidObstacle(50));
-            Eye eye = new Eye(tesoura, obstaclesRats);
-            tesoura.setEye(eye);
-            allObjects.add(tesoura);
+            GameObject rat = new Rat(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorScissor, plt, p);
+            rat.addBehavior(new Wander(1));
+            rat.addBehavior(new AvoidObstacle(50));
+            Eye eye = new Eye(rat, obstaclesRats);
+            rat.setEye(eye);
+            allObjects.add(rat);
         }
         for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++){
             PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
@@ -66,12 +63,12 @@ public class GamePopulation{
                 patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
             }
             int colorRock = p.color(GameConstants.VIPER_COLOR[0], GameConstants.VIPER_COLOR[1], GameConstants.VIPER_COLOR[2]);
-            GameObject pedra = new Viper(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorRock, plt, p);
-            pedra.addBehavior(new Wander(1));
-            pedra.addBehavior(new AvoidObstacle(50));
-            Eye eye = new Eye(pedra, obstaclesVipers);
-            pedra.setEye(eye);
-            allObjects.add(pedra);
+            GameObject viper = new Viper(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorRock, plt, p);
+            viper.addBehavior(new Wander(1));
+            viper.addBehavior(new AvoidObstacle(50));
+            Eye eye = new Eye(viper, obstaclesVipers);
+            viper.setEye(eye);
+            allObjects.add(viper);
         }
         for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++){
             PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
@@ -81,12 +78,12 @@ public class GamePopulation{
                 patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
             }
             int colorPaper = p.color(GameConstants.HERON_COLOR[0], GameConstants.HERON_COLOR[1], GameConstants.HERON_COLOR[2]);
-            GameObject papel = new Heron(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorPaper, plt, p);
-            papel.addBehavior(new Wander(1));
-            papel.addBehavior(new AvoidObstacle(50));
-            Eye eye = new Eye(papel, obstaclesHerons);
-            papel.setEye(eye);
-            allObjects.add(papel);
+            GameObject heron = new Heron(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorPaper, plt, p);
+            heron.addBehavior(new Wander(1));
+            heron.addBehavior(new AvoidObstacle(50));
+            Eye eye = new Eye(heron, obstaclesHerons);
+            heron.setEye(eye);
+            allObjects.add(heron);
         }
 
     }

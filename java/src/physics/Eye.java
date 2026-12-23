@@ -13,12 +13,14 @@ public class Eye {
     private List<Body> nearSight;
     private final Boid me;
     protected Body target;
+    protected Body preyTarget;
+    protected Body predatorTarget;
 
     public Eye(Boid me, List<Body> allTrackingBodies) {
         this.me = me;
         this.allTrackingBodies = allTrackingBodies;
-        if (allTrackingBodies.size() > 0)
-            target = allTrackingBodies.get(0);
+        if (!allTrackingBodies.isEmpty())
+            target = allTrackingBodies.getFirst();
     }
 
     public Eye(Boid me, Eye eye){
@@ -36,8 +38,8 @@ public class Eye {
     }
 
     public void look(){
-        farSight = new ArrayList<Body>();
-        nearSight = new ArrayList<Body>();
+        farSight = new ArrayList<>();
+        nearSight = new ArrayList<>();
         for (Body b : allTrackingBodies) {
             if (farSight(b.getPos())) {
                 farSight.add(b);
@@ -84,5 +86,32 @@ public class Eye {
         p.circle(0,0,2*dd2[1]);
         p.popMatrix();
         p.popStyle();
+    }
+
+    public Body findClosestInSight(List<? extends Body> candidates, boolean fullCircle) {
+        Body closest = null;
+        float minDistSq = Float.MAX_VALUE;
+        for (Body b : candidates) {
+            if (b == me) continue;
+            boolean visible = fullCircle
+                    ? inSight(b.getPos(), me.dna.visionDistance, (float) Math.PI)
+                    : farSight(b.getPos());
+            if (visible) {
+                float dsq = PVector.sub(b.getPos(), me.getPos()).magSq();
+                if (dsq < minDistSq) {
+                    minDistSq = dsq;
+                    closest = b;
+                }
+            }
+        }
+        return closest;
+    }
+
+    public void setPreyTarget(Body preyTarget) {
+        this.preyTarget = preyTarget;
+    }
+
+    public void setPredatorTarget(Body predatorTarget) {
+        this.predatorTarget = predatorTarget;
     }
 }
