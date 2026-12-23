@@ -115,4 +115,22 @@ public class Eye {
     public void setPredatorTarget(Body predatorTarget) {
         this.predatorTarget = predatorTarget;
     }
+
+    public void displayTargets(PApplet p, SubPlot plt) {
+        float[] mePos = plt.getPixelCoord(me.getPos().x, me.getPos().y);
+        p.pushStyle();
+        p.strokeWeight(2);
+
+        if (preyTarget != null) {
+            float[] tPos = plt.getPixelCoord(preyTarget.getPos().x, preyTarget.getPos().y);
+            p.stroke(0, 255, 0); // verde = a perseguir presa ou ovo
+            p.line(mePos[0], mePos[1], tPos[0], tPos[1]);
+        }
+        if (predatorTarget != null) {
+            float[] tPos = plt.getPixelCoord(predatorTarget.getPos().x, predatorTarget.getPos().y);
+            p.stroke(255, 0, 0); // vermelho = a fugir de predador
+            p.line(mePos[0], mePos[1], tPos[0], tPos[1]);
+        }
+        p.popStyle();
+    }
 }

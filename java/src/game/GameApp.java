@@ -41,7 +41,9 @@ public class GameApp implements IProcessingApp {
 
     @Override
     public void keyPressed(PApplet p) {
-
+        if (p.key == 'v' || p.key == 'V') {
+            population.toggleDebugVision();
+        }
     }
 
     private int[] getColors(PApplet p) {
@@ -51,5 +53,4 @@ public class GameApp implements IProcessingApp {
         }
         return colors;
     }
-
 }

@@ -22,6 +22,9 @@ public class GamePopulation{
     public PopulationLogger logger;
     public long timer;
 
+    //debug
+    private boolean debugVision = false;
+
     public GamePopulation(PApplet p, SubPlot plt, GameTerrain terrain){
 
         window = plt.getWindow();
@@ -74,7 +77,6 @@ public class GamePopulation{
             viper.setEye(eye);
             allObjects.add(viper);
         }
-        /*
         for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++){
             PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
             GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
@@ -91,8 +93,6 @@ public class GamePopulation{
             heron.setEye(eye);
             allObjects.add(heron);
         }
-
-         */
 
     }
 
@@ -209,6 +209,12 @@ public class GamePopulation{
             o.display(p, plt);
         for (Egg egg : eggsList)
             egg.display(p, plt);
+        if (debugVision) {
+            for (GameObject o : allObjects) {
+                o.getEye().displayTargets(p, plt);
+                // o.getEye().display(p, plt); // opcional: mostra também os cones de visão
+            }
+        }
     }
 
     public int getNumObjects() {
@@ -390,6 +396,10 @@ public class GamePopulation{
         p.textAlign(3, 3);
         p.text("Vencedor final: " + checkPlayerWinner() + " (" + checkFinalWinner().getClass().getSimpleName() + ")", (float)p.width / 2.0F, (float)p.height / 2.0F);
         p.popStyle();
+    }
+
+    public void toggleDebugVision() {
+        debugVision = !debugVision;
     }
 
 }
