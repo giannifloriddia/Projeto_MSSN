@@ -9,7 +9,7 @@ public class Seek extends Behavior{
 
     @Override
     public PVector getDesiredVelocity(Boid me) {
-        Body bodyTarget = me.eye.preyTarget;
+        Body bodyTarget = (Body) me.eye.preyTarget;
 
         if (bodyTarget == null)
             return new PVector(0, 0);

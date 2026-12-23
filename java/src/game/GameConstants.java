@@ -83,7 +83,7 @@ public class GameConstants {
     public final static float WEIGHT_PURSUIT        = 8.0f;
     public final static float WEIGHT_SEEK           = 6.0f;  // Rat -> Egg / Grass
     public final static float WEIGHT_EVADE          = 15.0f; // prioridade > perseguir
-    public final static float WEIGHT_AVOID_OBSTACLE = 50.0f; // prioridade máxima
+    public final static float WEIGHT_AVOID_OBSTACLE = 0; // prioridade máxima
 
 
     /*

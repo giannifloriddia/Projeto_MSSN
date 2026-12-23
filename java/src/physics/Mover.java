@@ -1,7 +1,8 @@
 package physics;
+import game.ITarget;
 import processing.core.PVector;
 
-public abstract class Mover {
+public abstract class Mover implements ITarget {
 
     protected PVector pos;
     protected PVector vel;

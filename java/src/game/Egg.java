@@ -7,7 +7,7 @@ import tools.SubPlot;
 
 import static game.GameConstants.TIME_TO_HATCH;
 
-public class Egg implements IReproduceable {
+public class Egg implements IReproduceable, ITarget {
 
     private final PImage emoji;
     private final PVector pos;
@@ -60,4 +60,8 @@ public class Egg implements IReproduceable {
         return hasHatched;
     }
 
+    @Override
+    public PVector getPos() {
+        return pos;
+    }
 }

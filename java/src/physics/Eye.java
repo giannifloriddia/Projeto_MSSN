@@ -1,5 +1,6 @@
 package physics;
 
+import game.ITarget;
 import processing.core.PApplet;
 import processing.core.PVector;
 import tools.SubPlot;
@@ -11,9 +12,9 @@ public class Eye {
     private final List<Body> allTrackingBodies;
     private List<Body> farSight;
     private List<Body> nearSight;
-    private final Boid me;
+    private Boid me = null;
     protected Body target;
-    protected Body preyTarget;
+    protected ITarget preyTarget;
     protected Body predatorTarget;
 
     public Eye(Boid me, List<Body> allTrackingBodies) {
@@ -88,10 +89,10 @@ public class Eye {
         p.popStyle();
     }
 
-    public Body findClosestInSight(List<? extends Body> candidates, boolean fullCircle) {
-        Body closest = null;
+    public <T extends ITarget> T findClosestInSight(List<T> candidates, boolean fullCircle) {
+        T closest = null;
         float minDistSq = Float.MAX_VALUE;
-        for (Body b : candidates) {
+        for (T b : candidates) {
             if (b == me) continue;
             boolean visible = fullCircle
                     ? inSight(b.getPos(), me.dna.visionDistance, (float) Math.PI)
@@ -107,7 +108,7 @@ public class Eye {
         return closest;
     }
 
-    public void setPreyTarget(Body preyTarget) {
+    public void setPreyTarget(ITarget preyTarget) {
         this.preyTarget = preyTarget;
     }
 

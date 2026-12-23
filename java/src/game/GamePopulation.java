@@ -49,8 +49,10 @@ public class GamePopulation{
             }
             int colorScissor = p.color(GameConstants.RAT_COLOR[0], GameConstants.RAT_COLOR[1], GameConstants.RAT_COLOR[2]);
             GameObject rat = new Rat(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorScissor, plt, p);
-            rat.addBehavior(new Wander(1));
-            rat.addBehavior(new AvoidObstacle(50));
+            rat.addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
+            rat.addBehavior(new Evade(GameConstants.WEIGHT_EVADE));
+            rat.addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
+            rat.addBehavior(new AvoidObstacle(GameConstants.WEIGHT_SEEK));
             Eye eye = new Eye(rat, obstaclesRats);
             rat.setEye(eye);
             allObjects.add(rat);
@@ -64,12 +66,15 @@ public class GamePopulation{
             }
             int colorRock = p.color(GameConstants.VIPER_COLOR[0], GameConstants.VIPER_COLOR[1], GameConstants.VIPER_COLOR[2]);
             GameObject viper = new Viper(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorRock, plt, p);
-            viper.addBehavior(new Wander(1));
-            viper.addBehavior(new AvoidObstacle(50));
+            viper.addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
+            viper.addBehavior(new Evade(GameConstants.WEIGHT_EVADE));
+            viper.addBehavior(new Pursuit(GameConstants.WEIGHT_PURSUIT));
+            viper.addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
             Eye eye = new Eye(viper, obstaclesVipers);
             viper.setEye(eye);
             allObjects.add(viper);
         }
+        /*
         for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++){
             PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
             GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
@@ -79,12 +84,15 @@ public class GamePopulation{
             }
             int colorPaper = p.color(GameConstants.HERON_COLOR[0], GameConstants.HERON_COLOR[1], GameConstants.HERON_COLOR[2]);
             GameObject heron = new Heron(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorPaper, plt, p);
-            heron.addBehavior(new Wander(1));
-            heron.addBehavior(new AvoidObstacle(50));
+            heron.addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
+            heron.addBehavior(new Pursuit(GameConstants.WEIGHT_PURSUIT));
+            heron.addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
             Eye eye = new Eye(heron, obstaclesHerons);
             heron.setEye(eye);
             allObjects.add(heron);
         }
+
+         */
 
     }
 
@@ -141,9 +149,34 @@ public class GamePopulation{
         }
     }
 
-    private void move(float dt){
-        for(GameObject o : allObjects)
+    private void move(float dt) {
+        List<Body> herons = new ArrayList<>();
+        List<Body> vipers = new ArrayList<>();
+        List<Body> rats   = new ArrayList<>();
+
+        for (GameObject o : allObjects) {
+            if (o instanceof Heron) herons.add(o);
+            else if (o instanceof Viper) vipers.add(o);
+            else if (o instanceof Rat) rats.add(o);
+        }
+
+        for (GameObject o : allObjects) {
+            Eye eye = o.getEye();
+            switch (o) {
+                case Heron heron -> eye.setPreyTarget(eye.findClosestInSight(vipers, false));
+                case Viper viper -> {
+                    eye.setPreyTarget(eye.findClosestInSight(rats, false));
+                    eye.setPredatorTarget(eye.findClosestInSight(herons, true));
+                }
+                case Rat rat -> {
+                    eye.setPreyTarget(eye.findClosestInSight(eggsList, false));
+                    eye.setPredatorTarget(eye.findClosestInSight(vipers, true));
+                }
+                default -> {
+                }
+            }
             o.applyBehaviors(dt);
+        }
     }
 
     private void eat(GameTerrain terrain){

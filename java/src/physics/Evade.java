@@ -9,13 +9,15 @@ public class Evade extends Behavior{
 
     @Override
     public PVector getDesiredVelocity(Boid me) {
-        Body bodyTarget = me.eye.preyTarget;
+        Body bodyTarget = (Body) me.eye.preyTarget;
 
-        if (bodyTarget == null)
+        if (bodyTarget == null) {
             return new PVector(0, 0);
+        }
 
         PVector d = bodyTarget.getVel().copy().mult(me.dna.deltaTPursuit);
         PVector target = PVector.add(bodyTarget.getPos(), d);
+        System.out.println("object: " + me.getClass().getName() + " evaded with vector " + target);
         return PVector.sub(me.getPos(), target).normalize().mult(me.dna.maxSpeed);
     }
 }
