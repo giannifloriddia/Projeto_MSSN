@@ -1,5 +1,6 @@
 package physics;
 
+import game.ITarget;
 import processing.core.PVector;
 
 public class Seek extends Behavior{
@@ -9,7 +10,7 @@ public class Seek extends Behavior{
 
     @Override
     public PVector getDesiredVelocity(Boid me) {
-        Body bodyTarget = (Body) me.eye.preyTarget;
+        ITarget bodyTarget = me.eye.preyTarget;
 
         if (bodyTarget == null)
             return new PVector(0, 0);

@@ -43,57 +43,90 @@ public class GamePopulation{
         obstaclesVipers = terrain.getObstacles(exempleViper);
         obstaclesHerons = terrain.getObstacles(exempleHeron);
 
-        for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++){
-            PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
-            GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
-            while (patch.getEstado() == GameConstants.PatchType.WATER.ordinal() || patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal() || patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal()){
-                pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
-                patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
+        List<Behavior> ratBehaviors = List.of(
+                new Wander(GameConstants.WEIGHT_WANDER),
+                new Evade(GameConstants.WEIGHT_EVADE),
+                new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE),
+                new Seek(GameConstants.WEIGHT_SEEK)
+        );
+
+        List<Behavior> viperBehaviors = List.of(
+                new Wander(GameConstants.WEIGHT_WANDER),
+                new Evade(GameConstants.WEIGHT_EVADE),
+                new Pursuit(GameConstants.WEIGHT_PURSUIT),
+                new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE)
+        );
+
+        List<Behavior> heronBehaviors = List.of(
+                new Wander(GameConstants.WEIGHT_WANDER),
+                new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE),
+                new Pursuit(GameConstants.WEIGHT_PURSUIT)
+        );
+
+        createPopulation(exempleRat, ratBehaviors, p, plt, terrain);
+        createPopulation(exempleViper, viperBehaviors, p, plt, terrain);
+        createPopulation(exempleHeron, heronBehaviors, p, plt, terrain);
+
+    }
+
+    private void  createPopulation(GameObject type, List<Behavior> behaviorList, PApplet p, SubPlot plt, GameTerrain terrain) {
+        List<Integer> forbidden;
+        List<Body> obstacles;
+
+        switch (type) {
+            case Heron heron -> {
+                forbidden = List.of(
+                        GameConstants.PatchType.OBSTACLES.ordinal(),
+                        GameConstants.PatchType.ROCKS.ordinal(),
+                        GameConstants.PatchType.GRASS.ordinal()
+                );
+                obstacles = obstaclesHerons;
             }
-            int colorScissor = p.color(GameConstants.RAT_COLOR[0], GameConstants.RAT_COLOR[1], GameConstants.RAT_COLOR[2]);
-            GameObject rat = new Rat(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorScissor, plt, p);
-            rat.addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
-            rat.addBehavior(new Evade(GameConstants.WEIGHT_EVADE));
-            rat.addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
-            rat.addBehavior(new AvoidObstacle(GameConstants.WEIGHT_SEEK));
-            Eye eye = new Eye(rat, obstaclesRats);
-            rat.setEye(eye);
-            allObjects.add(rat);
-        }
-        for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++){
-            PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
-            GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
-            while (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal() || patch.getEstado() == GameConstants.PatchType.WATER.ordinal() || patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
-                pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
-                patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
+            case Viper viper -> {
+                forbidden = List.of(
+                        GameConstants.PatchType.OBSTACLES.ordinal(),
+                        GameConstants.PatchType.WATER.ordinal(),
+                        GameConstants.PatchType.GRASS.ordinal()
+                );
+                obstacles = obstaclesVipers;
             }
-            int colorRock = p.color(GameConstants.VIPER_COLOR[0], GameConstants.VIPER_COLOR[1], GameConstants.VIPER_COLOR[2]);
-            GameObject viper = new Viper(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorRock, plt, p);
-            viper.addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
-            viper.addBehavior(new Evade(GameConstants.WEIGHT_EVADE));
-            viper.addBehavior(new Pursuit(GameConstants.WEIGHT_PURSUIT));
-            viper.addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
-            Eye eye = new Eye(viper, obstaclesVipers);
-            viper.setEye(eye);
-            allObjects.add(viper);
-        }
-        for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++){
-            PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
-            GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
-            while (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal() || patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal() || patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
-                pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
-                patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
+            case Rat rat -> {
+                forbidden = List.of(
+                        GameConstants.PatchType.WATER.ordinal(),
+                        GameConstants.PatchType.OBSTACLES.ordinal(),
+                        GameConstants.PatchType.ROCKS.ordinal()
+                );
+                obstacles = obstaclesRats;
             }
-            int colorPaper = p.color(GameConstants.HERON_COLOR[0], GameConstants.HERON_COLOR[1], GameConstants.HERON_COLOR[2]);
-            GameObject heron = new Heron(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, colorPaper, plt, p);
-            heron.addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
-            heron.addBehavior(new Pursuit(GameConstants.WEIGHT_PURSUIT));
-            heron.addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
-            Eye eye = new Eye(heron, obstaclesHerons);
-            heron.setEye(eye);
-            allObjects.add(heron);
+            case null, default -> throw new RuntimeException("WARNING: Set valid animal in GamePopulation!.");
         }
 
+        for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++) {
+            PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
+            GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
+
+            while (forbidden.contains(patch.getEstado())) {
+                pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
+                patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
+            }
+
+            GameObject animal;
+            if (type instanceof Heron) {
+                animal = new Heron(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(0, 0, 0), plt, p);
+            } else if (type instanceof Viper) {
+                animal = new Viper(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(0, 0, 0), plt, p);
+            } else {
+                animal = new Rat(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(0, 0, 0), plt, p);
+            }
+
+            for (Behavior behavior : behaviorList) {
+                animal.addBehavior(behavior);
+            }
+
+            Eye eye = new Eye(animal, obstacles);
+            animal.setEye(eye);
+            allObjects.add(animal);
+        }
     }
 
     public void update(float dt, GameTerrain terrain, PApplet p, SubPlot plt){
@@ -217,37 +250,6 @@ public class GamePopulation{
         }
     }
 
-    public int getNumObjects() {
-        return allObjects.size();
-    }
-
-    public float getMeanMaxSpeed(){
-        float sum = 0;
-        for (GameObject o : allObjects)
-            sum += o.getDna().maxSpeed;
-        return sum/allObjects.size();
-    }
-
-    public float getStdMaxSpeed(){
-        float mean = getMeanMaxSpeed();
-        float sum = 0;
-        for (GameObject o : allObjects)
-            sum += Math.pow(o.getDna().maxSpeed - mean, 2);
-        return (float) Math.sqrt(sum/allObjects.size());
-    }
-
-    public float[] getMeanWeights(){
-        float[] sums = new float[2];
-        for (GameObject o : allObjects){
-            sums[0] += o.getBehaviors().get(0).getWeight();
-            sums[1] += o.getBehaviors().get(1).getWeight();
-        }
-        sums[0] /= allObjects.size();
-        sums[1] /= allObjects.size();
-
-        return sums;
-    }
-
     public void objectColisions(GameTerrain terrain){
         WinnerAndType wins;
         for (int i = 0; i < allObjects.size(); i++){
@@ -326,43 +328,16 @@ public class GamePopulation{
         return firstObject;
     }
 
-    public int getNumVipers(){
-        int num = 0;
-        for (GameObject o : allObjects){
-            if (o instanceof Viper)
-                num++;
-        }
-        return num;
-    }
-
-    public int getNumRats(){
-        int num = 0;
-        for (GameObject o : allObjects){
-            if (o instanceof Rat)
-                num++;
-        }
-        return num;
-    }
-
-    public int getNumHeron(){
-        int num = 0;
-        for (GameObject o : allObjects){
-            if (o instanceof Heron)
-                num++;
-        }
-        return num;
-    }
-
     public void printInfo(PApplet p){
 
         if (checkFinalWinner() == null && count == 0) {
-            System.out.println("Numero de Animais: " + getNumObjects());
-            System.out.println("Numero de Passaros: " + getNumHeron());
-            System.out.println("Numero de Cobras: " + getNumVipers());
-            System.out.println("Numero de Ratos: " + getNumRats());
+            System.out.println("Total animals: " + getNumObjects());
+            System.out.println("Number of Herons: " + getNumHeron());
+            System.out.println("number of Vipers: " + getNumVipers());
+            System.out.println("Number of Rats: " + getNumRats());
             System.out.println("-------------------------------------------------");
         } else if (count == 0) {
-            System.out.println("Vencedor final: " + checkPlayerWinner() + " (" + checkFinalWinner().getClass().getSimpleName() + ")");
+            System.out.println("Final Winner: " + checkPlayerWinner() + " (" + checkFinalWinner().getClass().getSimpleName() + ")");
             logger.exportToCSV("population_log.csv");
             logger.printLog();
             count++;
@@ -375,18 +350,18 @@ public class GamePopulation{
     private String checkPlayerWinner(){
         String vencedor = "";
         if (checkFinalWinner() instanceof Heron)
-            vencedor = "Passaros";
+            vencedor = "Herons";
         else if (checkFinalWinner() instanceof Viper)
-            vencedor = "Cobras";
+            vencedor = "Vipers";
         else if (checkFinalWinner() instanceof Rat)
-            vencedor = "Ratos";
+            vencedor = "Rats";
 
         if (vencedor.equals(GameConstants.Player1))
-            return "Player1";
+            return "Player 1";
         else if (vencedor.equals(GameConstants.Player2))
-            return "Player2";
+            return "Player 2";
         else
-            return "Empate";
+            return "Draw";
     }
 
     public void alertWinner(PApplet p){
@@ -394,7 +369,7 @@ public class GamePopulation{
         p.fill(255.0F, 0.0F, 0.0F);
         p.textSize(24.0F);
         p.textAlign(3, 3);
-        p.text("Vencedor final: " + checkPlayerWinner() + " (" + checkFinalWinner().getClass().getSimpleName() + ")", (float)p.width / 2.0F, (float)p.height / 2.0F);
+        p.text("Final winner: " + checkPlayerWinner() + " (" + checkFinalWinner().getClass().getSimpleName() + ")", (float)p.width / 2.0F, (float)p.height / 2.0F);
         p.popStyle();
     }
 
@@ -402,4 +377,65 @@ public class GamePopulation{
         debugVision = !debugVision;
     }
 
+    public int getNumObjects() {
+        return allObjects.size();
+    }
+
+
+    private int getNumRats(){
+        int num = 0;
+        for (GameObject o : allObjects){
+            if (o instanceof Rat)
+                num++;
+        }
+        return num;
+    }
+
+    private int getNumHeron(){
+        int num = 0;
+        for (GameObject o : allObjects){
+            if (o instanceof Heron)
+                num++;
+        }
+        return num;
+    }
+
+
+    private int getNumVipers(){
+        int num = 0;
+        for (GameObject o : allObjects){
+            if (o instanceof Viper)
+                num++;
+        }
+        return num;
+    }
+
+    /*
+    public float getMeanMaxSpeed(){
+        float sum = 0;
+        for (GameObject o : allObjects)
+            sum += o.getDna().maxSpeed;
+        return sum/allObjects.size();
+    }
+
+    public float getStdMaxSpeed(){
+        float mean = getMeanMaxSpeed();
+        float sum = 0;
+        for (GameObject o : allObjects)
+            sum += Math.pow(o.getDna().maxSpeed - mean, 2);
+        return (float) Math.sqrt(sum/allObjects.size());
+    }
+
+    public float[] getMeanWeights(){
+        float[] sums = new float[2];
+        for (GameObject o : allObjects){
+            sums[0] += o.getBehaviors().get(0).getWeight();
+            sums[1] += o.getBehaviors().get(1).getWeight();
+        }
+        sums[0] /= allObjects.size();
+        sums[1] /= allObjects.size();
+
+        return sums;
+    }
+     */
 }
