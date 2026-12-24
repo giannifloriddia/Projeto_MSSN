@@ -1,10 +1,9 @@
 package game;
 
+import physics.*;
 import processing.core.PApplet;
 import processing.core.PVector;
 import tools.SubPlot;
-
-import java.util.Random;
 
 public class Heron extends GameObject implements IOviparos {
 
@@ -26,6 +25,13 @@ public class Heron extends GameObject implements IOviparos {
         this.plt = plt;
         setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
+        defineBehaviors();
+    }
+
+    private void defineBehaviors() {
+        addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
+        addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
+        addBehavior(new Pursuit(GameConstants.WEIGHT_PURSUIT));
     }
 
     @Override

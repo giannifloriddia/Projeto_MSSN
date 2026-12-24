@@ -1,9 +1,6 @@
 package game;
 
-import physics.Behavior;
-import physics.Boid;
-import physics.DNA;
-import physics.Eye;
+import physics.*;
 import processing.core.PApplet;
 import processing.core.PImage;
 import processing.core.PVector;

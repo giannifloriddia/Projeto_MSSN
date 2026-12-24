@@ -1,5 +1,6 @@
 package game;
 
+import physics.*;
 import processing.core.PApplet;
 import processing.core.PVector;
 import tools.SubPlot;
@@ -24,6 +25,14 @@ public class Rat extends GameObject{
         this.plt = plt;
         setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
+        defineBehaviors();
+    }
+
+    private void defineBehaviors() {
+        addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
+        addBehavior(new Evade(GameConstants.WEIGHT_EVADE));
+        addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
+        addBehavior(new Seek(GameConstants.WEIGHT_SEEK));
     }
 
     @Override

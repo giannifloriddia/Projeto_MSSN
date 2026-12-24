@@ -14,7 +14,6 @@ public class GamePopulation{
     private final List<GameObject> allObjects;
     private final List<Egg> eggsList;
     private final double[] window;
-    private final boolean mutate = true;
     private final List<Body> obstaclesRats;
     private final List<Body> obstaclesVipers;
     private final List<Body> obstaclesHerons;
@@ -43,33 +42,13 @@ public class GamePopulation{
         obstaclesVipers = terrain.getObstacles(exempleViper);
         obstaclesHerons = terrain.getObstacles(exempleHeron);
 
-        List<Behavior> ratBehaviors = List.of(
-                new Wander(GameConstants.WEIGHT_WANDER),
-                new Evade(GameConstants.WEIGHT_EVADE),
-                new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE),
-                new Seek(GameConstants.WEIGHT_SEEK)
-        );
-
-        List<Behavior> viperBehaviors = List.of(
-                new Wander(GameConstants.WEIGHT_WANDER),
-                new Evade(GameConstants.WEIGHT_EVADE),
-                new Pursuit(GameConstants.WEIGHT_PURSUIT),
-                new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE)
-        );
-
-        List<Behavior> heronBehaviors = List.of(
-                new Wander(GameConstants.WEIGHT_WANDER),
-                new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE),
-                new Pursuit(GameConstants.WEIGHT_PURSUIT)
-        );
-
-        createPopulation(exempleRat, ratBehaviors, p, plt, terrain);
-        createPopulation(exempleViper, viperBehaviors, p, plt, terrain);
-        createPopulation(exempleHeron, heronBehaviors, p, plt, terrain);
+        createPopulation(exempleRat, p, plt, terrain);
+        createPopulation(exempleViper, p, plt, terrain);
+        createPopulation(exempleHeron, p, plt, terrain);
 
     }
 
-    private void  createPopulation(GameObject type, List<Behavior> behaviorList, PApplet p, SubPlot plt, GameTerrain terrain) {
+    private void  createPopulation(GameObject type, PApplet p, SubPlot plt, GameTerrain terrain) {
         List<Integer> forbidden;
         List<Body> obstacles;
 
@@ -117,10 +96,6 @@ public class GamePopulation{
                 animal = new Viper(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(0, 0, 0), plt, p);
             } else {
                 animal = new Rat(pos, GameConstants.OBJECT_MASS, GameConstants.OBJECT_SIZE, p.color(0, 0, 0), plt, p);
-            }
-
-            for (Behavior behavior : behaviorList) {
-                animal.addBehavior(behavior);
             }
 
             Eye eye = new Eye(animal, obstacles);
