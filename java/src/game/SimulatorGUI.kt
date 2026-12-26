@@ -10,8 +10,6 @@ import java.awt.Dimension
 import java.awt.GridBagConstraints
 import java.awt.GridBagLayout
 import java.awt.Insets
-import java.awt.event.ComponentAdapter
-import java.awt.event.ComponentEvent
 import javax.swing.BorderFactory
 import javax.swing.BoxLayout
 import javax.swing.JButton
@@ -97,17 +95,88 @@ class SimulatorGUI(title: String) {
         init { controls.add(box); ctls.add(this) }
     }
 
-    private inner class SliderCtl(initial: Int, min: Int, max: Int) : JPanel(BorderLayout(6, 0)), Ctl {
-        val slider = JSlider(min, max, initial)
-        private val lbl = JLabel(initial.toString())
-        val value: Int get() = slider.value
-        override fun numValue() = value.toDouble()
-        override fun setNum(v: Double) { slider.value = v.toInt() }
+    /**
+     * Six patch-probability sliders constrained to always sum to 100:
+     * moving one redistributes the difference proportionally across the others.
+     */
+    private inner class ProbSliders(initials: IntArray) {
+        private val sliders = Array(initials.size) { JSlider(0, 100, initials[it]) }
+        private val labels = Array(initials.size) { JLabel(initials[it].toString()) }
+        private val probs = IntArray(initials.size)
+        private var updating = false
+
+        val values: IntArray get() = probs.clone()
+
+        fun row(i: Int): JComponent =
+            JPanel(BorderLayout(6, 0)).apply {
+                add(sliders[i], BorderLayout.CENTER)
+                add(labels[i], BorderLayout.EAST)
+                controls.add(sliders[i])
+            }
+
         init {
-            add(slider, BorderLayout.CENTER)
-            add(lbl, BorderLayout.EAST)
-            slider.addChangeListener { lbl.text = slider.value.toString() }
-            controls.add(this); ctls.add(this)
+            sliders.forEachIndexed { i, s ->
+                s.addChangeListener {
+                    if (updating || s.value == probs[i]) return@addChangeListener
+                    userChange(i, s.value)
+                }
+            }
+            set(initials)
+        }
+
+        private fun userChange(i: Int, newValue: Int) {
+            val n = probs.size
+            val others = (0 until n).filter { it != i }
+            val othersSum = others.sumOf { probs[it] }
+            val target = othersSum - (newValue - probs[i])   // what the others must sum to
+            val newProbs = IntArray(n)
+            newProbs[i] = newValue
+            if (othersSum > 0) {
+                // scale the others proportionally, then fix rounding with largest remainder
+                val scale = target.toDouble() / othersSum
+                val floors = IntArray(others.size)
+                val frac = DoubleArray(others.size)
+                others.forEachIndexed { k, j ->
+                    val v = probs[j] * scale
+                    floors[k] = v.toInt()
+                    frac[k] = v - floors[k]
+                }
+                var rem = target - floors.sum()
+                val order = frac.indices.sortedByDescending { frac[it] }
+                var k = 0
+                while (rem > 0) { floors[order[k % order.size]]++; rem--; k++ }
+                others.forEachIndexed { k2, j -> newProbs[j] = floors[k2] }
+            } else {
+                // others are all zero: spread the difference evenly
+                val base = target / others.size
+                var extra = target % others.size
+                others.forEach { j ->
+                    newProbs[j] = base
+                    if (extra > 0) { newProbs[j]++; extra-- }
+                }
+            }
+            push(newProbs)
+        }
+
+        private fun push(newProbs: IntArray) {
+            updating = true
+            for (j in newProbs.indices) {
+                probs[j] = newProbs[j]
+                sliders[j].value = newProbs[j]
+                labels[j].text = newProbs[j].toString()
+            }
+            updating = false
+        }
+
+        fun set(vals: IntArray) {
+            val sum = vals.sum().coerceAtLeast(1)
+            val exact = DoubleArray(vals.size) { vals[it].toDouble() * 100 / sum }
+            val newProbs = IntArray(vals.size) { exact[it].toInt() }
+            var rem = 100 - newProbs.sum()
+            val order = exact.indices.sortedByDescending { exact[it] - newProbs[it] }
+            var k = 0
+            while (rem > 0) { newProbs[order[k % order.size]]++; rem--; k++ }
+            push(newProbs)
         }
     }
 
@@ -126,7 +195,7 @@ class SimulatorGUI(title: String) {
         }
     }
 
-    private inner class Form(title: String) : JPanel(GridBagLayout()) {
+    private class Form(title: String) : JPanel(GridBagLayout()) {
         private var y = 0
         init { border = BorderFactory.createTitledBorder(title) }
         fun row(label: String, comp: JComponent) {
@@ -158,12 +227,7 @@ class SimulatorGUI(title: String) {
     private val ctlMaxVisionAngle = NumCtl(GameConstants.MAX_VISION_ANGLE.toDouble(), 0.05, Math.PI, 0.05)
 
     // ---------------- widgets: Terrain tab ----------------
-    private val ctlProbWater = SliderCtl(19, 0, 100)
-    private val ctlProbObstacles = SliderCtl(15, 0, 100)
-    private val ctlProbFertile = SliderCtl(0, 0, 100)
-    private val ctlProbGrass = SliderCtl(23, 0, 100)
-    private val ctlProbRocks = SliderCtl(20, 0, 100)
-    private val ctlProbUnfertile = SliderCtl(23, 0, 100)
+    private val probGroup = ProbSliders(intArrayOf(19, 15, 0, 23, 20, 23))
     private val ctlRegenMin = NumCtl(GameConstants.REGENERATION_TIME[0].toDouble(), 1.0, 300.0, 1.0)
     private val ctlRegenMax = NumCtl(GameConstants.REGENERATION_TIME[1].toDouble(), 1.0, 300.0, 1.0)
     private val ctlNRows = NumCtl(GameConstants.NROWS, 20, 200, 5)
@@ -200,9 +264,11 @@ class SimulatorGUI(title: String) {
 
     // ---------------- presets ----------------
     private var defaults: List<Double> = emptyList()
+    private var defaultProbs: IntArray = IntArray(6)
 
     private fun restoreDefaults() {
         ctls.forEachIndexed { i, c -> c.setNum(defaults[i]) }
+        probGroup.set(defaultProbs)
     }
 
     private val presets: Map<String, () -> Unit> = linkedMapOf(
@@ -216,15 +282,14 @@ class SimulatorGUI(title: String) {
         },
         "Islands" to {
             restoreDefaults()
-            ctlProbWater.setNum(60.0); ctlProbObstacles.setNum(10.0); ctlProbFertile.setNum(0.0)
-            ctlProbGrass.setNum(15.0); ctlProbRocks.setNum(10.0); ctlProbUnfertile.setNum(5.0)
+            probGroup.set(intArrayOf(40, 10, 0, 25, 15, 10))
         }
     )
 
     // ---------------- frame pieces ----------------
     private val frame = JFrame(title)
-    private val viewPanel = JPanel(BorderLayout())
-    private val placeholder = JLabel("Start a simulation to view the world", JLabel.CENTER)
+    private val viewPanel = JPanel(GridBagLayout()).apply { background = Color(220, 220, 220) }
+    private val placeholder = JLabel("Start a simulation to view the world", JLabel.CENTER).apply { foreground = Color(30, 30, 30) }
     private val startBtn = JButton("Start")
     private val stopBtn = JButton("Stop").apply { isEnabled = false }
     private val statusLabel = JLabel("Configure the parameters and press Start.", JLabel.CENTER)
@@ -235,11 +300,8 @@ class SimulatorGUI(title: String) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
         } catch (_: Exception) { }
-        viewPanel.add(placeholder, BorderLayout.CENTER)
-        viewPanel.preferredSize = Dimension(830, 800)
-        viewPanel.addComponentListener(object : ComponentAdapter() {
-            override fun componentResized(e: ComponentEvent) { resizeCanvas() }
-        })
+        viewPanel.add(placeholder)
+        viewPanel.preferredSize = Dimension(830, 640)
         startBtn.addActionListener { if (sketch == null) onStart() }
         stopBtn.addActionListener { if (sketch != null) onStop() }
         presetCombo.addActionListener { applyPreset(presetCombo.selectedItem as String) }
@@ -250,6 +312,7 @@ class SimulatorGUI(title: String) {
 
     fun show() {
         defaults = ctls.map { it.numValue() }  // snapshot code defaults before any user edit
+        defaultProbs = probGroup.values
         frame.pack()
         frame.setLocationRelativeTo(null)
         frame.isVisible = true
@@ -301,13 +364,13 @@ class SimulatorGUI(title: String) {
     )
 
     private fun terrainBasic() = stack(
-        Form("Patch probabilities (%) - normalized on Start").apply {
-            row("Water", ctlProbWater)
-            row("Obstacles", ctlProbObstacles)
-            row("Fertile", ctlProbFertile)
-            row("Grass", ctlProbGrass)
-            row("Rocks", ctlProbRocks)
-            row("Unfertile", ctlProbUnfertile)
+        Form("Patch probabilities (%) - always sum to 100").apply {
+            row("Water", probGroup.row(0))
+            row("Obstacles", probGroup.row(1))
+            row("Fertile", probGroup.row(2))
+            row("Grass", probGroup.row(3))
+            row("Rocks", probGroup.row(4))
+            row("Unfertile", probGroup.row(5))
         },
         Form("Grass regeneration (seconds)").apply {
             row("Min", ctlRegenMin.spinner)
@@ -333,9 +396,6 @@ class SimulatorGUI(title: String) {
 
     private fun speciesBasic() = stack(
         Form("Appearance").apply {
-            row("Heron color", ColorCtl(GameConstants.HERON_COLOR))
-            row("Viper color", ColorCtl(GameConstants.VIPER_COLOR))
-            row("Rat color", ColorCtl(GameConstants.RAT_COLOR))
             row("Object size", ctlObjectSize.spinner)
             row("Object mass", ctlObjectMass.spinner)
         }
@@ -395,7 +455,7 @@ class SimulatorGUI(title: String) {
         left.add(top, BorderLayout.NORTH)
         left.add(tabs, BorderLayout.CENTER)
         left.add(bottom, BorderLayout.SOUTH)
-        left.preferredSize = Dimension(430, 800)
+        left.preferredSize = Dimension(430, 640)
         return left
     }
 
@@ -420,10 +480,8 @@ class SimulatorGUI(title: String) {
         GameConstants.MIN_VISION_ANGLE = ctlMinVisionAngle.value.toFloat()
         GameConstants.MAX_VISION_ANGLE = ctlMaxVisionAngle.value.toFloat()
 
-        val probs = listOf(ctlProbWater, ctlProbObstacles, ctlProbFertile,
-                           ctlProbGrass, ctlProbRocks, ctlProbUnfertile)
-        val sum = probs.sumOf { it.numValue() }.coerceAtLeast(1.0)
-        for (i in probs.indices) GameConstants.PATCH_TYPE_PROB[i] = probs[i].numValue() / sum
+        val probs = probGroup.values
+        for (i in probs.indices) GameConstants.PATCH_TYPE_PROB[i] = probs[i] / 100.0
         GameConstants.REGENERATION_TIME[0] = ctlRegenMin.value.toFloat()
         GameConstants.REGENERATION_TIME[1] = ctlRegenMax.value.toFloat()
         GameConstants.NROWS = ctlNRows.value.toInt()
@@ -464,8 +522,13 @@ class SimulatorGUI(title: String) {
         stopBtn.isEnabled = running
     }
 
-    private fun resizeCanvas() {
-        sketch?.let { runCatching { it.surface.setSize(viewPanel.width, viewPanel.height) } }
+    private fun stopSimulation() {
+        sketch?.let { runCatching { it.noLoop(); it.dispose() } }
+        sketch = null
+        viewPanel.removeAll()
+        viewPanel.add(placeholder)
+        viewPanel.revalidate()
+        viewPanel.repaint()
     }
 
     private fun onStart() {
@@ -494,11 +557,10 @@ class SimulatorGUI(title: String) {
             SwingUtilities.invokeLater {
                 val stray = SwingUtilities.getWindowAncestor(c)
                 viewPanel.removeAll()
-                viewPanel.add(c, BorderLayout.CENTER)
+                viewPanel.add(c)
                 viewPanel.revalidate()
                 viewPanel.repaint()
                 stray?.dispose()
-                resizeCanvas()
             }
         }, "sim-launcher").apply { isDaemon = true }.start()
     }
@@ -507,14 +569,5 @@ class SimulatorGUI(title: String) {
         stopSimulation()
         setRunning(false)
         statusLabel.text = "Simulation stopped."
-    }
-
-    private fun stopSimulation() {
-        sketch?.let { runCatching { it.noLoop(); it.dispose() } }
-        sketch = null
-        viewPanel.removeAll()
-        viewPanel.add(placeholder, BorderLayout.CENTER)
-        viewPanel.revalidate()
-        viewPanel.repaint()
     }
 }

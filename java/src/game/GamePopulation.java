@@ -84,11 +84,20 @@ public class GamePopulation{
             case null, default -> throw new RuntimeException("WARNING: Set valid animal in GamePopulation!.");
         }
 
+        boolean warned = false;
         for (int i = 0; i < initPopulation; i++) {
             PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
             GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
 
+            int attempts = 0;
             while (forbidden.contains(patch.getEstado())) {
+                if (++attempts > 1000) {
+                    if (!warned) {
+                        System.out.println("WARNING: no suitable patch found for " + type.getClass().getSimpleName() + " in this terrain.");
+                        warned = true;
+                    }
+                    break;
+                }
                 pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
                 patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
             }
