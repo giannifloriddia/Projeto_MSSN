@@ -10,8 +10,6 @@ import java.awt.Dimension
 import java.awt.GridBagConstraints
 import java.awt.GridBagLayout
 import java.awt.Insets
-import java.awt.event.ComponentAdapter
-import java.awt.event.ComponentEvent
 import javax.swing.BorderFactory
 import javax.swing.BoxLayout
 import javax.swing.JButton
@@ -216,15 +214,15 @@ class SimulatorGUI(title: String) {
         },
         "Islands" to {
             restoreDefaults()
-            ctlProbWater.setNum(60.0); ctlProbObstacles.setNum(10.0); ctlProbFertile.setNum(0.0)
-            ctlProbGrass.setNum(15.0); ctlProbRocks.setNum(10.0); ctlProbUnfertile.setNum(5.0)
+            ctlProbWater.setNum(40.0); ctlProbObstacles.setNum(10.0); ctlProbFertile.setNum(0.0)
+            ctlProbGrass.setNum(25.0); ctlProbRocks.setNum(15.0); ctlProbUnfertile.setNum(10.0)
         }
     )
 
     // ---------------- frame pieces ----------------
     private val frame = JFrame(title)
-    private val viewPanel = JPanel(BorderLayout())
-    private val placeholder = JLabel("Start a simulation to view the world", JLabel.CENTER)
+    private val viewPanel = JPanel(GridBagLayout()).apply { background = Color(220, 220, 220) }
+    private val placeholder = JLabel("Start a simulation to view the world", JLabel.CENTER).apply { foreground = Color(30, 30, 30) }
     private val startBtn = JButton("Start")
     private val stopBtn = JButton("Stop").apply { isEnabled = false }
     private val statusLabel = JLabel("Configure the parameters and press Start.", JLabel.CENTER)
@@ -235,11 +233,8 @@ class SimulatorGUI(title: String) {
         try {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
         } catch (_: Exception) { }
-        viewPanel.add(placeholder, BorderLayout.CENTER)
-        viewPanel.preferredSize = Dimension(830, 800)
-        viewPanel.addComponentListener(object : ComponentAdapter() {
-            override fun componentResized(e: ComponentEvent) { resizeCanvas() }
-        })
+        viewPanel.add(placeholder)
+        viewPanel.preferredSize = Dimension(830, 640)
         startBtn.addActionListener { if (sketch == null) onStart() }
         stopBtn.addActionListener { if (sketch != null) onStop() }
         presetCombo.addActionListener { applyPreset(presetCombo.selectedItem as String) }
@@ -395,7 +390,7 @@ class SimulatorGUI(title: String) {
         left.add(top, BorderLayout.NORTH)
         left.add(tabs, BorderLayout.CENTER)
         left.add(bottom, BorderLayout.SOUTH)
-        left.preferredSize = Dimension(430, 800)
+        left.preferredSize = Dimension(430, 640)
         return left
     }
 
@@ -464,8 +459,13 @@ class SimulatorGUI(title: String) {
         stopBtn.isEnabled = running
     }
 
-    private fun resizeCanvas() {
-        sketch?.let { runCatching { it.surface.setSize(viewPanel.width, viewPanel.height) } }
+    private fun stopSimulation() {
+        sketch?.let { runCatching { it.noLoop(); it.dispose() } }
+        sketch = null
+        viewPanel.removeAll()
+        viewPanel.add(placeholder)
+        viewPanel.revalidate()
+        viewPanel.repaint()
     }
 
     private fun onStart() {
@@ -494,11 +494,10 @@ class SimulatorGUI(title: String) {
             SwingUtilities.invokeLater {
                 val stray = SwingUtilities.getWindowAncestor(c)
                 viewPanel.removeAll()
-                viewPanel.add(c, BorderLayout.CENTER)
+                viewPanel.add(c)
                 viewPanel.revalidate()
                 viewPanel.repaint()
                 stray?.dispose()
-                resizeCanvas()
             }
         }, "sim-launcher").apply { isDaemon = true }.start()
     }
@@ -507,14 +506,5 @@ class SimulatorGUI(title: String) {
         stopSimulation()
         setRunning(false)
         statusLabel.text = "Simulation stopped."
-    }
-
-    private fun stopSimulation() {
-        sketch?.let { runCatching { it.noLoop(); it.dispose() } }
-        sketch = null
-        viewPanel.removeAll()
-        viewPanel.add(placeholder, BorderLayout.CENTER)
-        viewPanel.revalidate()
-        viewPanel.repaint()
     }
 }
