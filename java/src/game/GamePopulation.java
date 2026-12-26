@@ -52,6 +52,7 @@ public class GamePopulation{
         List<Integer> forbidden;
         List<Body> obstacles;
 
+        int initPopulation;
         switch (type) {
             case Heron heron -> {
                 forbidden = List.of(
@@ -60,6 +61,7 @@ public class GamePopulation{
                         GameConstants.PatchType.GRASS.ordinal()
                 );
                 obstacles = obstaclesHerons;
+                initPopulation = GameConstants.INIT_HERON_POPULATION;
             }
             case Viper viper -> {
                 forbidden = List.of(
@@ -68,6 +70,7 @@ public class GamePopulation{
                         GameConstants.PatchType.GRASS.ordinal()
                 );
                 obstacles = obstaclesVipers;
+                initPopulation = GameConstants.INIT_VIPER_POPULATION;
             }
             case Rat rat -> {
                 forbidden = List.of(
@@ -76,11 +79,12 @@ public class GamePopulation{
                         GameConstants.PatchType.ROCKS.ordinal()
                 );
                 obstacles = obstaclesRats;
+                initPopulation = GameConstants.INIT_RAT_POPULATION;
             }
             case null, default -> throw new RuntimeException("WARNING: Set valid animal in GamePopulation!.");
         }
 
-        for (int i = 0; i < GameConstants.INIT_EACH_POPULATION; i++) {
+        for (int i = 0; i < initPopulation; i++) {
             PVector pos = new PVector(p.random((float) window[0], (float) window[1]), p.random((float) window[2], (float) window[3]));
             GamePatch patch = (GamePatch) terrain.world2Cell(pos.x, pos.y);
 
@@ -194,8 +198,14 @@ public class GamePopulation{
     }
 
     private void energy_consumption(float dt, GameTerrain terrain){
-        for (GameObject o : allObjects)
+        for (GameObject o : allObjects){
+            DNA dna = o.getDna();
+            float metabolic = GameConstants.BASE_METABOLIC_COST
+                    + GameConstants.SPEED_ENERGY_WEIGHT * dna.maxSpeed * dna.maxSpeed
+                    + GameConstants.VISION_ENERGY_WEIGHT * dna.visionDistance;
+            o.changeEnergy(-metabolic * dt);
             o.energy_consuption(dt, terrain);
+        }
     }
 
     private void die(){
@@ -323,20 +333,13 @@ public class GamePopulation{
     }
 
     private String checkPlayerWinner(){
-        String vencedor = "";
         if (checkFinalWinner() instanceof Heron)
-            vencedor = "Herons";
+            return "Herons";
         else if (checkFinalWinner() instanceof Viper)
-            vencedor = "Vipers";
+            return "Vipers";
         else if (checkFinalWinner() instanceof Rat)
-            vencedor = "Rats";
-
-        if (vencedor.equals(GameConstants.Player1))
-            return "Player 1";
-        else if (vencedor.equals(GameConstants.Player2))
-            return "Player 2";
-        else
-            return "Draw";
+            return "Rats";
+        return "";
     }
 
     public void alertWinner(PApplet p){

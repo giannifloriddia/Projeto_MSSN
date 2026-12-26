@@ -1,0 +1,520 @@
+package game
+
+import processing.core.PApplet
+import setup.IProcessingApp
+import java.awt.BorderLayout
+import java.awt.Canvas
+import java.awt.Color
+import java.awt.Component
+import java.awt.Dimension
+import java.awt.GridBagConstraints
+import java.awt.GridBagLayout
+import java.awt.Insets
+import java.awt.event.ComponentAdapter
+import java.awt.event.ComponentEvent
+import javax.swing.BorderFactory
+import javax.swing.BoxLayout
+import javax.swing.JButton
+import javax.swing.JCheckBox
+import javax.swing.JColorChooser
+import javax.swing.JComboBox
+import javax.swing.JComponent
+import javax.swing.JFrame
+import javax.swing.JLabel
+import javax.swing.JPanel
+import javax.swing.JScrollPane
+import javax.swing.JSlider
+import javax.swing.JSpinner
+import javax.swing.JTabbedPane
+import javax.swing.SpinnerNumberModel
+import javax.swing.SwingUtilities
+import javax.swing.UIManager
+
+/**
+ * Embedded Processing sketch: delegates to an IProcessingApp like the old
+ * ProcessingSetup, but never calls System.exit so the Swing window survives.
+ */
+private class EmbeddedSketch(private val app: IProcessingApp) : PApplet() {
+    private var lastUpdate = 0
+
+    override fun settings() { size(800, 600) }
+
+    override fun setup() {
+        lastUpdate = millis()
+        app.setup(this)
+    }
+
+    override fun draw() {
+        val now = millis()
+        val dt = (now - lastUpdate) / 1000f
+        lastUpdate = now
+        app.draw(this, dt)
+    }
+
+    override fun mousePressed() { app.mousePressed(this) }
+
+    override fun keyPressed() { app.keyPressed(this) }
+
+    override fun exit() { noLoop() }
+
+    override fun exitActual() { /* embedded: never System.exit */ }
+}
+
+class SimulatorGUI(title: String) {
+
+    interface Ctl {
+        fun numValue(): Double
+        fun setNum(v: Double)
+    }
+
+    private val controls = ArrayList<JComponent>()
+    private val ctls = ArrayList<Ctl>()
+
+    private inner class NumCtl(value: Number, min: Number, max: Number, step: Number) : Ctl {
+        private val isInt = step is Int
+        private val minV = min
+        private val maxV = max
+        private fun coerced(v: Number): Number =
+            if (isInt) v.toInt().coerceIn(minV.toInt(), maxV.toInt())
+            else v.toDouble().coerceIn(minV.toDouble(), maxV.toDouble())
+        val spinner = JSpinner(
+            if (step is Int)
+                SpinnerNumberModel(coerced(value).toInt(), min.toInt(), max.toInt(), step)
+            else
+                SpinnerNumberModel(coerced(value).toDouble(), min.toDouble(), max.toDouble(), step.toDouble())
+        )
+        val value: Double get() = (spinner.value as Number).toDouble()
+        override fun numValue() = value
+        override fun setNum(v: Double) { spinner.value = if (isInt) v.toInt() else v }
+        init { controls.add(spinner); ctls.add(this) }
+    }
+
+    private inner class BoolCtl(initial: Boolean) : Ctl {
+        val box = JCheckBox("", initial)
+        val value: Boolean get() = box.isSelected
+        override fun numValue() = if (value) 1.0 else 0.0
+        override fun setNum(v: Double) { box.isSelected = v > 0.5 }
+        init { controls.add(box); ctls.add(this) }
+    }
+
+    private inner class SliderCtl(initial: Int, min: Int, max: Int) : JPanel(BorderLayout(6, 0)), Ctl {
+        val slider = JSlider(min, max, initial)
+        private val lbl = JLabel(initial.toString())
+        val value: Int get() = slider.value
+        override fun numValue() = value.toDouble()
+        override fun setNum(v: Double) { slider.value = v.toInt() }
+        init {
+            add(slider, BorderLayout.CENTER)
+            add(lbl, BorderLayout.EAST)
+            slider.addChangeListener { lbl.text = slider.value.toString() }
+            controls.add(this); ctls.add(this)
+        }
+    }
+
+    private inner class ColorCtl(private val rgb: IntArray) : JButton() {
+        init {
+            background = Color(rgb[0], rgb[1], rgb[2])
+            toolTipText = "Click to change color"
+            addActionListener {
+                val c = JColorChooser.showDialog(this, "Choose color", background) ?: return@addActionListener
+                background = c
+                rgb[0] = c.red
+                rgb[1] = c.green
+                rgb[2] = c.blue
+            }
+            controls.add(this)
+        }
+    }
+
+    private inner class Form(title: String) : JPanel(GridBagLayout()) {
+        private var y = 0
+        init { border = BorderFactory.createTitledBorder(title) }
+        fun row(label: String, comp: JComponent) {
+            add(JLabel(label), GridBagConstraints().apply {
+                gridx = 0; gridy = y; anchor = GridBagConstraints.WEST; insets = Insets(2, 4, 2, 4)
+            })
+            add(comp, GridBagConstraints().apply {
+                gridx = 1; gridy = y; fill = GridBagConstraints.HORIZONTAL; weightx = 1.0; insets = Insets(2, 4, 2, 4)
+            })
+            y++
+        }
+    }
+
+    // ---------------- widgets: Simulation tab ----------------
+    private val ctlHerons = NumCtl(GameConstants.INIT_HERON_POPULATION, 0, 500, 1)
+    private val ctlVipers = NumCtl(GameConstants.INIT_VIPER_POPULATION, 0, 500, 1)
+    private val ctlRats = NumCtl(GameConstants.INIT_RAT_POPULATION, 0, 500, 1)
+    private val ctlMutationOn = BoolCtl(GameConstants.MUTATION_ON)
+    private val ctlMutationRate = NumCtl(GameConstants.MUTATION_RATE.toDouble(), 0.0, 1.0, 0.05)
+    private val ctlMutationStd = NumCtl(GameConstants.MUTATION_STD.toDouble(), 0.0, 1.0, 0.05)
+    private val ctlInitEnergy = NumCtl(GameConstants.INIT_OBJECT_ENERGY.toDouble(), 0.0, 2000.0, 50.0)
+    private val ctlMaxObjects = NumCtl(GameConstants.MAX_NUM_OBJECTS, 10, 1000, 10)
+    private val ctlDamageOn = BoolCtl(GameConstants.DAMAGE_ON)
+    private val ctlMinSpeed = NumCtl(GameConstants.MIN_SPEED.toDouble(), 0.1, 10.0, 0.1)
+    private val ctlMaxSpeed = NumCtl(GameConstants.MAX_SPEED.toDouble(), 0.1, 10.0, 0.1)
+    private val ctlMinVisionDist = NumCtl(GameConstants.MIN_VISION_DIST.toDouble(), 0.1, 10.0, 0.1)
+    private val ctlMaxVisionDist = NumCtl(GameConstants.MAX_VISION_DIST.toDouble(), 0.1, 10.0, 0.1)
+    private val ctlMinVisionAngle = NumCtl(GameConstants.MIN_VISION_ANGLE.toDouble(), 0.05, Math.PI, 0.05)
+    private val ctlMaxVisionAngle = NumCtl(GameConstants.MAX_VISION_ANGLE.toDouble(), 0.05, Math.PI, 0.05)
+
+    // ---------------- widgets: Terrain tab ----------------
+    private val ctlProbWater = SliderCtl(19, 0, 100)
+    private val ctlProbObstacles = SliderCtl(15, 0, 100)
+    private val ctlProbFertile = SliderCtl(0, 0, 100)
+    private val ctlProbGrass = SliderCtl(23, 0, 100)
+    private val ctlProbRocks = SliderCtl(20, 0, 100)
+    private val ctlProbUnfertile = SliderCtl(23, 0, 100)
+    private val ctlRegenMin = NumCtl(GameConstants.REGENERATION_TIME[0].toDouble(), 1.0, 300.0, 1.0)
+    private val ctlRegenMax = NumCtl(GameConstants.REGENERATION_TIME[1].toDouble(), 1.0, 300.0, 1.0)
+    private val ctlNRows = NumCtl(GameConstants.NROWS, 20, 200, 5)
+    private val ctlNCols = NumCtl(GameConstants.NCOLS, 20, 250, 5)
+    private val ctlRadius = NumCtl(GameConstants.radius, 1, 5, 1)
+
+    // ---------------- widgets: Species tab ----------------
+    private val ctlObjectSize = NumCtl(GameConstants.OBJECT_SIZE.toDouble(), 0.05, 1.0, 0.05)
+    private val ctlObjectMass = NumCtl(GameConstants.OBJECT_MASS.toDouble(), 0.1, 10.0, 0.1)
+    private val ctlEatGrass = NumCtl(GameConstants.ENERGY_EAT_GRASS.toDouble(), 0.0, 500.0, 5.0)
+    private val ctlEatEgg = NumCtl(GameConstants.ENERGY_EAT_EGG.toDouble(), 0.0, 500.0, 5.0)
+    private val ctlEatRat = NumCtl(GameConstants.ENERGY_EAT_RAT.toDouble(), 0.0, 500.0, 5.0)
+    private val ctlEatViper = NumCtl(GameConstants.ENERGY_EAT_VIPER.toDouble(), 0.0, 500.0, 5.0)
+    private val ctlReproThreshold = NumCtl(GameConstants.REPRO_ENERGY_THRESHOLD.toDouble(), 0.0, 2000.0, 25.0)
+    private val ctlReproCost = NumCtl(GameConstants.REPRO_ENERGY_COST.toDouble(), 0.0, 1000.0, 25.0)
+    private val ctlReproCooldown = NumCtl(GameConstants.REPRO_COOLDOWN.toDouble(), 0.0, 60.0, 1.0)
+    private val ctlProbLayEgg = NumCtl(GameConstants.PROB_LAY_EGG.toDouble(), 0.0, 1.0, 0.05)
+    private val ctlMaxEggs = NumCtl(GameConstants.MAX_NUM_EGGS, 0, 500, 10)
+    private val ctlTimeToHatch = NumCtl(GameConstants.TIME_TO_HATCH / 1000.0, 0.5, 120.0, 0.5)
+    private val ctlHeronWaterDrain = NumCtl(GameConstants.HERON_WATER_DRAIN.toDouble(), 0.0, 100.0, 1.0)
+    private val ctlViperGrassDrain = NumCtl(GameConstants.VIPER_GRASS_DRAIN.toDouble(), 0.0, 100.0, 1.0)
+    private val ctlViperBaskingGain = NumCtl(GameConstants.VIPER_ROCK_BASKING_GAIN.toDouble(), 0.0, 100.0, 1.0)
+    private val ctlViperBaskingCap = NumCtl(GameConstants.VIPER_BASKING_CAP.toDouble(), 0.0, 900.0, 50.0)
+    private val ctlRatRockDrain = NumCtl(GameConstants.RAT_ROCK_DRAIN.toDouble(), 0.0, 100.0, 1.0)
+    private val ctlHazardDrain = NumCtl(GameConstants.HAZARD_NONLETHAL_DRAIN.toDouble(), 0.0, 200.0, 5.0)
+    private val ctlBaseMetabolic = NumCtl(GameConstants.BASE_METABOLIC_COST.toDouble(), 0.0, 50.0, 0.5)
+    private val ctlSpeedWeight = NumCtl(GameConstants.SPEED_ENERGY_WEIGHT.toDouble(), 0.0, 50.0, 0.5)
+    private val ctlVisionWeight = NumCtl(GameConstants.VISION_ENERGY_WEIGHT.toDouble(), 0.0, 50.0, 0.5)
+    private val ctlWeightWander = NumCtl(GameConstants.WEIGHT_WANDER.toDouble(), 0.0, 100.0, 1.0)
+    private val ctlWeightPursuit = NumCtl(GameConstants.WEIGHT_PURSUIT.toDouble(), 0.0, 100.0, 1.0)
+    private val ctlWeightSeek = NumCtl(GameConstants.WEIGHT_SEEK.toDouble(), 0.0, 100.0, 1.0)
+    private val ctlWeightEvade = NumCtl(GameConstants.WEIGHT_EVADE.toDouble(), 0.0, 100.0, 1.0)
+    private val ctlWeightAvoid = NumCtl(GameConstants.WEIGHT_AVOID_OBSTACLE.toDouble(), 0.0, 100.0, 1.0)
+
+    // ---------------- presets ----------------
+    private var defaults: List<Double> = emptyList()
+
+    private fun restoreDefaults() {
+        ctls.forEachIndexed { i, c -> c.setNum(defaults[i]) }
+    }
+
+    private val presets: Map<String, () -> Unit> = linkedMapOf(
+        "Default" to { restoreDefaults() },
+        "Baseline (no mutation, no damage)" to {
+            restoreDefaults(); ctlMutationOn.setNum(0.0); ctlDamageOn.setNum(0.0)
+        },
+        "High predation" to {
+            restoreDefaults()
+            ctlEatRat.setNum(300.0); ctlEatViper.setNum(360.0); ctlWeightPursuit.setNum(12.0)
+        },
+        "Islands" to {
+            restoreDefaults()
+            ctlProbWater.setNum(60.0); ctlProbObstacles.setNum(10.0); ctlProbFertile.setNum(0.0)
+            ctlProbGrass.setNum(15.0); ctlProbRocks.setNum(10.0); ctlProbUnfertile.setNum(5.0)
+        }
+    )
+
+    // ---------------- frame pieces ----------------
+    private val frame = JFrame(title)
+    private val viewPanel = JPanel(BorderLayout())
+    private val placeholder = JLabel("Start a simulation to view the world", JLabel.CENTER)
+    private val startBtn = JButton("Start")
+    private val stopBtn = JButton("Stop").apply { isEnabled = false }
+    private val statusLabel = JLabel("Configure the parameters and press Start.", JLabel.CENTER)
+    private val presetCombo = JComboBox(presets.keys.toTypedArray()).also { controls.add(it) }
+    private var sketch: EmbeddedSketch? = null
+
+    init {
+        try {
+            UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
+        } catch (_: Exception) { }
+        viewPanel.add(placeholder, BorderLayout.CENTER)
+        viewPanel.preferredSize = Dimension(830, 800)
+        viewPanel.addComponentListener(object : ComponentAdapter() {
+            override fun componentResized(e: ComponentEvent) { resizeCanvas() }
+        })
+        startBtn.addActionListener { if (sketch == null) onStart() }
+        stopBtn.addActionListener { if (sketch != null) onStop() }
+        presetCombo.addActionListener { applyPreset(presetCombo.selectedItem as String) }
+        frame.defaultCloseOperation = JFrame.EXIT_ON_CLOSE
+        frame.contentPane.add(buildLeft(), BorderLayout.WEST)
+        frame.contentPane.add(viewPanel, BorderLayout.CENTER)
+    }
+
+    fun show() {
+        defaults = ctls.map { it.numValue() }  // snapshot code defaults before any user edit
+        frame.pack()
+        frame.setLocationRelativeTo(null)
+        frame.isVisible = true
+    }
+
+    // ---------------- layout ----------------
+
+    private fun stack(vararg parts: JComponent): JComponent {
+        val p = JPanel()
+        p.layout = BoxLayout(p, BoxLayout.Y_AXIS)
+        parts.forEach { it.alignmentX = Component.LEFT_ALIGNMENT; p.add(it) }
+        return p
+    }
+
+    private fun tab(basic: JComponent, advanced: JComponent): JComponent {
+        val toggle = JCheckBox("Show advanced settings").apply { controls.add(this) }
+        advanced.isVisible = false
+        toggle.addActionListener { advanced.isVisible = toggle.isSelected }
+        return JScrollPane(stack(basic, toggle, advanced))
+    }
+
+    private fun simulationBasic() = stack(
+        Form("Initial populations").apply {
+            row("Herons", ctlHerons.spinner)
+            row("Vipers", ctlVipers.spinner)
+            row("Rats", ctlRats.spinner)
+        },
+        Form("Mutation").apply {
+            row("Enabled", ctlMutationOn.box)
+            row("Rate per gene", ctlMutationRate.spinner)
+            row("Gaussian std (sigma)", ctlMutationStd.spinner)
+        },
+        Form("Energy & capacity").apply {
+            row("Initial object energy", ctlInitEnergy.spinner)
+            row("Max objects", ctlMaxObjects.spinner)
+            row("Terrain damage enabled", ctlDamageOn.box)
+        }
+    )
+
+    private fun simulationAdvanced() = stack(
+        Form("Genome limits (clamping)").apply {
+            row("Min speed", ctlMinSpeed.spinner)
+            row("Max speed", ctlMaxSpeed.spinner)
+            row("Min vision distance", ctlMinVisionDist.spinner)
+            row("Max vision distance", ctlMaxVisionDist.spinner)
+            row("Min vision angle (rad)", ctlMinVisionAngle.spinner)
+            row("Max vision angle (rad)", ctlMaxVisionAngle.spinner)
+        }
+    )
+
+    private fun terrainBasic() = stack(
+        Form("Patch probabilities (%) - normalized on Start").apply {
+            row("Water", ctlProbWater)
+            row("Obstacles", ctlProbObstacles)
+            row("Fertile", ctlProbFertile)
+            row("Grass", ctlProbGrass)
+            row("Rocks", ctlProbRocks)
+            row("Unfertile", ctlProbUnfertile)
+        },
+        Form("Grass regeneration (seconds)").apply {
+            row("Min", ctlRegenMin.spinner)
+            row("Max", ctlRegenMax.spinner)
+        }
+    )
+
+    private fun terrainAdvanced() = stack(
+        Form("Grid").apply {
+            row("Rows", ctlNRows.spinner)
+            row("Columns", ctlNCols.spinner)
+            row("Smoothing radius", ctlRadius.spinner)
+        },
+        Form("Terrain colors").apply {
+            row("Water", ColorCtl(GameConstants.TERRAIN_COLORS[0]))
+            row("Obstacles", ColorCtl(GameConstants.TERRAIN_COLORS[1]))
+            row("Fertile", ColorCtl(GameConstants.TERRAIN_COLORS[2]))
+            row("Grass", ColorCtl(GameConstants.TERRAIN_COLORS[3]))
+            row("Rocks", ColorCtl(GameConstants.TERRAIN_COLORS[4]))
+            row("Unfertile", ColorCtl(GameConstants.TERRAIN_COLORS[5]))
+        }
+    )
+
+    private fun speciesBasic() = stack(
+        Form("Appearance").apply {
+            row("Heron color", ColorCtl(GameConstants.HERON_COLOR))
+            row("Viper color", ColorCtl(GameConstants.VIPER_COLOR))
+            row("Rat color", ColorCtl(GameConstants.RAT_COLOR))
+            row("Object size", ctlObjectSize.spinner)
+            row("Object mass", ctlObjectMass.spinner)
+        }
+    )
+
+    private fun speciesAdvanced() = stack(
+        Form("Energy gains (feeding / predation)").apply {
+            row("Eat grass", ctlEatGrass.spinner)
+            row("Eat egg", ctlEatEgg.spinner)
+            row("Eat rat", ctlEatRat.spinner)
+            row("Eat viper", ctlEatViper.spinner)
+        },
+        Form("Reproduction").apply {
+            row("Energy threshold", ctlReproThreshold.spinner)
+            row("Energy cost", ctlReproCost.spinner)
+            row("Cooldown (s)", ctlReproCooldown.spinner)
+            row("Prob. lay egg / s", ctlProbLayEgg.spinner)
+            row("Max eggs", ctlMaxEggs.spinner)
+            row("Time to hatch (s)", ctlTimeToHatch.spinner)
+        },
+        Form("Terrain effects per second").apply {
+            row("Heron water drain", ctlHeronWaterDrain.spinner)
+            row("Viper grass drain", ctlViperGrassDrain.spinner)
+            row("Viper rock basking gain", ctlViperBaskingGain.spinner)
+            row("Viper basking cap", ctlViperBaskingCap.spinner)
+            row("Rat rock drain", ctlRatRockDrain.spinner)
+            row("Hazard drain", ctlHazardDrain.spinner)
+        },
+        Form("Metabolism").apply {
+            row("Base cost / s", ctlBaseMetabolic.spinner)
+            row("Speed weight (w_v)", ctlSpeedWeight.spinner)
+            row("Vision weight (w_s)", ctlVisionWeight.spinner)
+        },
+        Form("Steering weights").apply {
+            row("Wander", ctlWeightWander.spinner)
+            row("Pursuit", ctlWeightPursuit.spinner)
+            row("Seek", ctlWeightSeek.spinner)
+            row("Evade", ctlWeightEvade.spinner)
+            row("Avoid obstacle", ctlWeightAvoid.spinner)
+        }
+    )
+
+    private fun buildLeft(): JComponent {
+        val tabs = JTabbedPane().apply {
+            addTab("Simulation", tab(simulationBasic(), simulationAdvanced()))
+            addTab("Terrain", tab(terrainBasic(), terrainAdvanced()))
+            addTab("Species", tab(speciesBasic(), speciesAdvanced()))
+        }
+        val top = JPanel().apply {
+            add(JLabel("Preset:"))
+            add(presetCombo)
+        }
+        val bottom = JPanel(BorderLayout())
+        bottom.add(JPanel().apply { add(startBtn); add(stopBtn) }, BorderLayout.CENTER)
+        bottom.add(statusLabel, BorderLayout.SOUTH)
+        val left = JPanel(BorderLayout(8, 8))
+        left.add(top, BorderLayout.NORTH)
+        left.add(tabs, BorderLayout.CENTER)
+        left.add(bottom, BorderLayout.SOUTH)
+        left.preferredSize = Dimension(430, 800)
+        return left
+    }
+
+    // ---------------- behaviour ----------------
+
+    private fun applyPreset(name: String) { presets[name]?.invoke() }
+
+    private fun applyConfig() {
+        GameConstants.INIT_HERON_POPULATION = ctlHerons.value.toInt()
+        GameConstants.INIT_VIPER_POPULATION = ctlVipers.value.toInt()
+        GameConstants.INIT_RAT_POPULATION = ctlRats.value.toInt()
+        GameConstants.MUTATION_ON = ctlMutationOn.value
+        GameConstants.MUTATION_RATE = ctlMutationRate.value.toFloat()
+        GameConstants.MUTATION_STD = ctlMutationStd.value.toFloat()
+        GameConstants.INIT_OBJECT_ENERGY = ctlInitEnergy.value.toFloat()
+        GameConstants.MAX_NUM_OBJECTS = ctlMaxObjects.value.toInt()
+        GameConstants.DAMAGE_ON = ctlDamageOn.value
+        GameConstants.MIN_SPEED = ctlMinSpeed.value.toFloat()
+        GameConstants.MAX_SPEED = ctlMaxSpeed.value.toFloat()
+        GameConstants.MIN_VISION_DIST = ctlMinVisionDist.value.toFloat()
+        GameConstants.MAX_VISION_DIST = ctlMaxVisionDist.value.toFloat()
+        GameConstants.MIN_VISION_ANGLE = ctlMinVisionAngle.value.toFloat()
+        GameConstants.MAX_VISION_ANGLE = ctlMaxVisionAngle.value.toFloat()
+
+        val probs = listOf(ctlProbWater, ctlProbObstacles, ctlProbFertile,
+                           ctlProbGrass, ctlProbRocks, ctlProbUnfertile)
+        val sum = probs.sumOf { it.numValue() }.coerceAtLeast(1.0)
+        for (i in probs.indices) GameConstants.PATCH_TYPE_PROB[i] = probs[i].numValue() / sum
+        GameConstants.REGENERATION_TIME[0] = ctlRegenMin.value.toFloat()
+        GameConstants.REGENERATION_TIME[1] = ctlRegenMax.value.toFloat()
+        GameConstants.NROWS = ctlNRows.value.toInt()
+        GameConstants.NCOLS = ctlNCols.value.toInt()
+        GameConstants.radius = ctlRadius.value.toInt()
+
+        GameConstants.OBJECT_SIZE = ctlObjectSize.value.toFloat()
+        GameConstants.OBJECT_MASS = ctlObjectMass.value.toFloat()
+        GameConstants.ENERGY_EAT_GRASS = ctlEatGrass.value.toFloat()
+        GameConstants.ENERGY_EAT_EGG = ctlEatEgg.value.toFloat()
+        GameConstants.ENERGY_EAT_RAT = ctlEatRat.value.toFloat()
+        GameConstants.ENERGY_EAT_VIPER = ctlEatViper.value.toFloat()
+        GameConstants.REPRO_ENERGY_THRESHOLD = ctlReproThreshold.value.toFloat()
+        GameConstants.REPRO_ENERGY_COST = ctlReproCost.value.toFloat()
+        GameConstants.REPRO_COOLDOWN = ctlReproCooldown.value.toFloat()
+        GameConstants.PROB_LAY_EGG = ctlProbLayEgg.value.toFloat()
+        GameConstants.MAX_NUM_EGGS = ctlMaxEggs.value.toInt()
+        GameConstants.TIME_TO_HATCH = (ctlTimeToHatch.value * 1000).toLong()
+        GameConstants.HERON_WATER_DRAIN = ctlHeronWaterDrain.value.toFloat()
+        GameConstants.VIPER_GRASS_DRAIN = ctlViperGrassDrain.value.toFloat()
+        GameConstants.VIPER_ROCK_BASKING_GAIN = ctlViperBaskingGain.value.toFloat()
+        GameConstants.VIPER_BASKING_CAP = ctlViperBaskingCap.value.toFloat()
+        GameConstants.RAT_ROCK_DRAIN = ctlRatRockDrain.value.toFloat()
+        GameConstants.HAZARD_NONLETHAL_DRAIN = ctlHazardDrain.value.toFloat()
+        GameConstants.BASE_METABOLIC_COST = ctlBaseMetabolic.value.toFloat()
+        GameConstants.SPEED_ENERGY_WEIGHT = ctlSpeedWeight.value.toFloat()
+        GameConstants.VISION_ENERGY_WEIGHT = ctlVisionWeight.value.toFloat()
+        GameConstants.WEIGHT_WANDER = ctlWeightWander.value.toFloat()
+        GameConstants.WEIGHT_PURSUIT = ctlWeightPursuit.value.toFloat()
+        GameConstants.WEIGHT_SEEK = ctlWeightSeek.value.toFloat()
+        GameConstants.WEIGHT_EVADE = ctlWeightEvade.value.toFloat()
+        GameConstants.WEIGHT_AVOID_OBSTACLE = ctlWeightAvoid.value.toFloat()
+    }
+
+    private fun setRunning(running: Boolean) {
+        controls.forEach { it.isEnabled = !running }
+        startBtn.isEnabled = !running
+        stopBtn.isEnabled = running
+    }
+
+    private fun resizeCanvas() {
+        sketch?.let { runCatching { it.surface.setSize(viewPanel.width, viewPanel.height) } }
+    }
+
+    private fun onStart() {
+        applyConfig()
+        setRunning(true)
+        statusLabel.text = "Simulation running - press Stop to reconfigure."
+        val sk = EmbeddedSketch(GameApp())
+        sketch = sk
+        Thread({
+            PApplet.runSketch(arrayOf("EmbeddedSketch"), sk)
+            var canvas: Canvas? = null
+            val deadline = System.currentTimeMillis() + 20000
+            while (System.currentTimeMillis() < deadline) {
+                val native = sk.surface?.native
+                if (native is Canvas) { canvas = native; break }
+                Thread.sleep(50)
+            }
+            val c = canvas
+            if (c == null) {
+                SwingUtilities.invokeLater {
+                    stopSimulation()
+                    statusLabel.text = "Failed to start the simulation."
+                }
+                return@Thread
+            }
+            SwingUtilities.invokeLater {
+                val stray = SwingUtilities.getWindowAncestor(c)
+                viewPanel.removeAll()
+                viewPanel.add(c, BorderLayout.CENTER)
+                viewPanel.revalidate()
+                viewPanel.repaint()
+                stray?.dispose()
+                resizeCanvas()
+            }
+        }, "sim-launcher").apply { isDaemon = true }.start()
+    }
+
+    private fun onStop() {
+        stopSimulation()
+        setRunning(false)
+        statusLabel.text = "Simulation stopped."
+    }
+
+    private fun stopSimulation() {
+        sketch?.let { runCatching { it.noLoop(); it.dispose() } }
+        sketch = null
+        viewPanel.removeAll()
+        viewPanel.add(placeholder, BorderLayout.CENTER)
+        viewPanel.revalidate()
+        viewPanel.repaint()
+    }
+}

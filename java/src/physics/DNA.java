@@ -55,20 +55,35 @@ public class DNA {
 
     private void mutate() {
 
-        float chooseMutation = random(0, 1);
+        if (!game.GameConstants.MUTATION_ON)
+            return;
 
-        if (chooseMutation < 0.25f) {
-            maxSpeed += random(-1, 1);
-            maxSpeed = Math.max(0, maxSpeed);
-        } else if (chooseMutation < 50) {
-            visionDistance += random(-1f,1f);
-            visionSafeDistance = Math.max(0, visionDistance);
-        } else if (chooseMutation < 75) {
-            // biome tolerance here
-        } else {
-            // no mutation
+        // maxSpeed: mutação Gaussiana limitada por MIN/MAX_SPEED
+        if (Math.random() < game.GameConstants.MUTATION_RATE) {
+            maxSpeed += gauss(0, game.GameConstants.MUTATION_STD);
+            maxSpeed = clamp(maxSpeed, game.GameConstants.MIN_SPEED, game.GameConstants.MAX_SPEED);
         }
 
+        // visionDistance: mutação Gaussiana limitada por MIN/MAX_VISION_DIST
+        if (Math.random() < game.GameConstants.MUTATION_RATE) {
+            visionDistance += gauss(0, game.GameConstants.MUTATION_STD);
+            visionDistance = clamp(visionDistance, game.GameConstants.MIN_VISION_DIST, game.GameConstants.MAX_VISION_DIST);
+            visionSafeDistance = (float) (0.4 * visionDistance);
+        }
+
+        // visionAngle: mutação Gaussiana limitada por MIN/MAX_VISION_ANGLE
+        if (Math.random() < game.GameConstants.MUTATION_RATE) {
+            visionAngle += gauss(0, game.GameConstants.MUTATION_STD);
+            visionAngle = clamp(visionAngle, game.GameConstants.MIN_VISION_ANGLE, game.GameConstants.MAX_VISION_ANGLE);
+        }
+    }
+
+    private static float gauss(float mean, float std) {
+        return (float) (mean + std * new java.util.Random().nextGaussian());
+    }
+
+    private static float clamp(float v, float min, float max) {
+        return Math.max(min, Math.min(max, v));
     }
 
     public float getMaxSpeed(){
