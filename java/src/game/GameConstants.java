@@ -47,7 +47,7 @@ public class GameConstants {
 
     //Metabolismo/Tradeoffs/Terrenos
     //Dano Ambiente
-    public static boolean DAMAGE_ON = false;
+    public static boolean DAMAGE_ON = true;
     //TradeOffs metabolismo
     public static float BASE_METABOLIC_COST  = 2.0f;   // gasto basal/seg
     public static float SPEED_ENERGY_WEIGHT  = 1.5f;   // w_v: custo * v_max^2
