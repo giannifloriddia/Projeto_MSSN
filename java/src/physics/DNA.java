@@ -74,6 +74,33 @@ public class DNA {
             mutate();
     }
 
+    public DNA(DNA p1, DNA p2, boolean mutate) {
+        maxSpeed = (Math.random() < 0.5) ? p1.maxSpeed : p2.maxSpeed;
+        maxForce = (Math.random() < 0.5) ? p1.maxForce : p2.maxForce;
+
+        visionDistance = (Math.random() < 0.5) ? p1.visionDistance : p2.visionDistance;
+        visionSafeDistance = 0.4f * visionDistance;
+        visionAngle = (Math.random() < 0.5) ? p1.visionAngle : p2.visionAngle;
+
+        deltaTPursuit = (Math.random() < 0.5) ? p1.deltaTPursuit : p2.deltaTPursuit;
+        radiusPursuit = (Math.random() < 0.5) ? p1.radiusPursuit : p2.radiusPursuit;
+        radiusArrive = (Math.random() < 0.5) ? p1.radiusArrive : p2.radiusArrive;
+
+        deltaTWander = (Math.random() < 0.5) ? p1.deltaTWander : p2.deltaTWander;
+        deltaPhiWander = (Math.random() < 0.5) ? p1.deltaPhiWander : p2.deltaPhiWander;
+        radiusWander = (Math.random() < 0.5) ? p1.radiusWander : p2.radiusWander;
+
+        biomeTolerance = (Math.random() < 0.5) ? p1.biomeTolerance : p2.biomeTolerance;
+
+        weightPursuit = (Math.random() < 0.5) ? p1.weightPursuit : p2.weightPursuit;
+        weightSeek = (Math.random() < 0.5) ? p1.weightSeek : p2.weightSeek;
+        weightEvade = (Math.random() < 0.5) ? p1.weightEvade : p2.weightEvade;
+        weightAvoid = (Math.random() < 0.5) ? p1.weightAvoid : p2.weightAvoid;
+
+        if (mutate)
+            mutate();
+    }
+
     private void mutate() {
 
         if (!game.GameConstants.MUTATION_ON)

@@ -23,6 +23,7 @@ public class GamePopulation{
 
     //debug
     private boolean debugVision = false;
+    private boolean debugMatingRadius = false;
 
     public GamePopulation(PApplet p, SubPlot plt, GameTerrain terrain){
 
@@ -131,21 +132,30 @@ public class GamePopulation{
 
         for (GameObject a : allObjects) {
             a.updateCoolDown(dt);
-            if (!(a.getPatch(terrain).getEstado() == GameConstants.PatchType.WATER.ordinal()
-                    ||  a.getPatch(terrain).getEstado() == GameConstants.PatchType.OBSTACLES.ordinal())) {
-                if (a instanceof Rat || a instanceof Viper) {
-                    if (allObjects.size() + newObjects.size() < GameConstants.MAX_NUM_OBJECTS){
-                        IReproduceable child = a.reproduce(dt, p, plt);
-                        if (child instanceof GameObject go) {
-                            newObjects.add(go);
-                        }
+            if (!a.canReproduce())
+                continue;
+            int state = a.getPatch(terrain).getEstado();
+            if (state == GameConstants.PatchType.WATER.ordinal() || state == GameConstants.PatchType.OBSTACLES.ordinal())
+                continue;
+            GameObject mate = null;
+            if (GameConstants.CROSSOVER) {
+                mate = findClosestMate(a);
+                if (mate == null) {
+                    continue;
+                }
+            }
+            if (a instanceof Rat || a instanceof Viper) {
+                if (allObjects.size() + newObjects.size() < GameConstants.MAX_NUM_OBJECTS){
+                    IReproduceable child = GameConstants.CROSSOVER ? a.reproduceWith(mate, dt, p, plt) : a.reproduce(dt, p, plt);
+                    if (child instanceof GameObject go) {
+                        newObjects.add(go);
                     }
-                } else if (a instanceof Heron) {
-                    if (eggsList.size() < GameConstants.MAX_NUM_EGGS) {
-                        IReproduceable child = a.reproduce(dt, p, plt);
-                        if (child instanceof Egg egg) {
-                            eggsList.add(egg);
-                        }
+                }
+            } else if (a instanceof Heron) {
+                if (eggsList.size() < GameConstants.MAX_NUM_EGGS) {
+                    IReproduceable child = GameConstants.CROSSOVER ? a.reproduceWith(mate, dt, p, plt) : a.reproduce(dt, p, plt);
+                    if (child instanceof Egg egg) {
+                        eggsList.add(egg);
                     }
                 }
             }
@@ -153,6 +163,25 @@ public class GamePopulation{
 
         allObjects.addAll(newObjects);
         hatchEgg(dt, p, plt);
+    }
+
+    public GameObject findClosestMate(GameObject g) {
+        GameObject closest = null;
+        float minDistance = GameConstants.MATING_RADIUS * GameConstants.MATING_RADIUS;
+        for (GameObject go : allObjects) {
+            if (go == g)
+                continue;
+            if (!go.getClass().equals(g.getClass()))
+                continue;
+            if (!go.canReproduce())
+                continue;
+            float dsq = PVector.sub(go.getPos(), g.getPos()).magSq();
+            if (dsq <= minDistance) {
+                minDistance = dsq;
+                closest = go;
+            }
+        }
+        return closest;
     }
 
     public void hatchEgg(float dt, PApplet p, SubPlot plt) {
@@ -241,6 +270,20 @@ public class GamePopulation{
                 o.getEye().displayTargets(p, plt);
                 // o.getEye().display(p, plt); // opcional: mostra também os cones de visão
             }
+        }
+        if (debugMatingRadius) {
+            p.pushStyle();
+            p.noFill();
+            p.stroke(255, 105, 180, 180); // rosa
+            p.strokeWeight(1.5f);
+            float[] rr = plt.getDimInPixel(GameConstants.MATING_RADIUS, GameConstants.MATING_RADIUS);
+            for (GameObject o : allObjects) {
+                if (o.canReproduce()) {
+                    float[] pp = plt.getPixelCoord(o.getPos().x, o.getPos().y);
+                    p.ellipse(pp[0], pp[1], 2 * rr[0], 2 * rr[1]);
+                }
+            }
+            p.popStyle();
         }
     }
 
@@ -395,6 +438,10 @@ public class GamePopulation{
                 num++;
         }
         return num;
+    }
+
+    public void toggleDebugMating() {
+        debugMatingRadius = !debugMatingRadius;
     }
 
     /*

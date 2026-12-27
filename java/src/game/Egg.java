@@ -1,5 +1,6 @@
 package game;
 
+import physics.DNA;
 import processing.core.PApplet;
 import processing.core.PImage;
 import processing.core.PVector;
@@ -14,13 +15,20 @@ public class Egg implements IReproduceable, ITarget {
     private long startTimer;
     private final GameObject parentObject;
     private boolean hasHatched = false;
+    private final DNA childDdna;
 
     public Egg(GameObject o, PApplet parent) {
+        this(o, new DNA(o.getDna(), true), parent);
+        this.startTimer = System.currentTimeMillis();
+    }
+
+    public Egg(GameObject o, DNA dna, PApplet parent) {
         String path = "./java/images/eggs.png";
         this.emoji = parent.loadImage(path);
         this.parentObject = o;
         this.pos = o.getPos().copy();
         this.startTimer = System.currentTimeMillis();
+        this.childDdna = dna;
     }
 
     public GamePatch getPatch(GameTerrain terrain) {
@@ -47,7 +55,7 @@ public class Egg implements IReproduceable, ITarget {
         if (System.currentTimeMillis() - startTimer >= TIME_TO_HATCH) {
             if (parentObject instanceof Heron) {
                 hasHatched = true;
-                Heron h = new Heron(parentObject, true, p, plt);
+                Heron h = new Heron(parentObject, childDdna, p, plt);
                 h.setPos(this.pos.copy());
                 h.setEnergy(GameConstants.REPRO_ENERGY_COST);
                 return h;

@@ -23,6 +23,16 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
         super(pos, mass, radius, color, plt, p);
     }
 
+    protected GameObject(GameObject o, DNA childDNA, PApplet p, SubPlot plt) {
+        super(o.pos, o.mass, o.radius, o.color, plt, p);
+        if (o.eye != null)
+            eye = new Eye(this, o.eye);
+        this.dna = childDNA;
+        this.reproCoolDown = GameConstants.REPRO_COOLDOWN;
+    }
+
+    abstract public IReproduceable reproduceWith(GameObject partner, float dt, PApplet p, SubPlot plt);
+
     /*
     @Override
     public void energy_consuption(float dt, GameTerrain terrain) {

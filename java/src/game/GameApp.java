@@ -44,6 +44,9 @@ public class GameApp implements IProcessingApp {
         if (p.key == 'v' || p.key == 'V') {
             population.toggleDebugVision();
         }
+        if (p.key == 'b' || p.key == 'B') {
+            population.toggleDebugMating();
+        }
     }
 
     private int[] getColors(PApplet p) {

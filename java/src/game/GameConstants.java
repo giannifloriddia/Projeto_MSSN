@@ -62,7 +62,7 @@ public class GameConstants {
 
     //Alimentação, Predação e Reprodução
     // Ganhos de energia por alimentação / predação
-    public static float ENERGY_EAT_GRASS = 25f;  // substitui/ajusta ENERGY_TOOK_BIOME
+    public static float ENERGY_EAT_GRASS = 25f;
     public static float ENERGY_EAT_EGG   = 120f; // Rat saqueia ninho
     public static float ENERGY_EAT_RAT   = 150f; // Viper caça Rat
     public static float ENERGY_EAT_VIPER = 180f; // Heron caça Viper
@@ -85,4 +85,7 @@ public class GameConstants {
 
     public static float MIN_BEHAVIOR_WEIGHT = 0.5f;
     public static float MAX_BEHAVIOR_WEIGHT = 100f;
+
+    public static float MATING_RADIUS = 2;
+    public static boolean CROSSOVER = true;
 }

@@ -29,6 +29,30 @@ public class Heron extends GameObject implements IOviparos {
         defineBehaviors();
     }
 
+    protected Heron(GameObject o, DNA child, PApplet parent, SubPlot plt) {
+        super(o, child, parent, plt);
+        this.parent = parent;
+        this.plt = plt;
+        setEnergy(GameConstants.REPRO_ENERGY_COST);
+        this.emoji = parent.loadImage(path);
+        defineBehaviors();
+    }
+
+    @Override
+    public IReproduceable reproduceWith(GameObject partner, float dt, PApplet p, SubPlot plt) {
+        if (p.random(1) >= GameConstants.PROB_LAY_EGG * dt)
+            return null;
+        else {
+            float halfCost = GameConstants.REPRO_ENERGY_COST / 2f;
+            this.changeEnergy(-halfCost);
+            partner.changeEnergy(-halfCost);
+            this.resetReproCoolDown();
+            partner.resetReproCoolDown();
+            DNA childDna = new DNA(this.getDna(), partner.getDna(), true);
+            return new Egg(this, childDna, p);
+        }
+    }
+
     private void defineBehaviors() {
         addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
         addBehavior(new AvoidObstacle(getDna().weightAvoid));
@@ -40,7 +64,7 @@ public class Heron extends GameObject implements IOviparos {
         if (canReproduce() && p.random(1) < GameConstants.PROB_LAY_EGG * dt) {
             changeEnergy(-GameConstants.REPRO_ENERGY_COST);
             resetReproCoolDown();
-            return new Egg(this, p);
+            return placeEgg();
         }
         return null;
     }
@@ -68,7 +92,7 @@ public class Heron extends GameObject implements IOviparos {
 
     @Override
     public Egg placeEgg() {
-        return new Egg(this, parent);
+        return new Egg(this, dna, parent);
     }
 
 }
