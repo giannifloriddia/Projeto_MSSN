@@ -119,7 +119,7 @@ public class GamePopulation{
     }
 
     public void update(float dt, GameTerrain terrain, PApplet p, SubPlot plt){
-        logger.logPopulation(getNumVipers(), getNumHeron(), getNumRats());
+        logger.logPopulation(dt, getNumVipers(), getNumHeron(), getNumRats());
         reproduce(dt, p, plt, terrain);
         move(dt);
         eat(terrain);
@@ -395,11 +395,14 @@ public class GamePopulation{
     }
 
     public void alertWinner(PApplet p){
+        GameObject winner = checkFinalWinner();
+        if (winner == null)
+            return;
         p.pushStyle();
         p.fill(255.0F, 0.0F, 0.0F);
         p.textSize(24.0F);
         p.textAlign(3, 3);
-        p.text("Final winner: " + checkPlayerWinner() + " (" + checkFinalWinner().getClass().getSimpleName() + ")", (float)p.width / 2.0F, (float)p.height / 2.0F);
+        p.text("Final winner: " + checkPlayerWinner() + " (" + winner.getClass().getSimpleName() + ")", (float)p.width / 2.0F, (float)p.height / 2.0F);
         p.popStyle();
     }
 

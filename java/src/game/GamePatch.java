@@ -4,23 +4,27 @@ import ca.AutomatoCelular;
 import ca.MajorityCell;
 
 public class GamePatch extends MajorityCell {
-    private long eatenTime;
-    private final int timeToGrow;
+    private float fertileTimer = 0f;
+    private final float timeToGrow;
 
-    public GamePatch(AutomatoCelular ac, int linha, int coluna, int timeToGrow) {
+    public GamePatch(AutomatoCelular ac, int linha, int coluna, float timeToGrow) {
         super(ac, linha, coluna);
         this.timeToGrow = timeToGrow;
-        eatenTime = System.currentTimeMillis();
     }
 
     public void setFertile(){
         estado = GameConstants.PatchType.FERTILE.ordinal();
-        eatenTime = System.currentTimeMillis();
+        fertileTimer = 0f;
     }
 
-    public void regenerate(){
-        if (estado == GameConstants.PatchType.FERTILE.ordinal() && System.currentTimeMillis() > (eatenTime + timeToGrow))
-            estado = GameConstants.PatchType.GRASS.ordinal();
+    public void regenerate(float dt){
+        if (estado == GameConstants.PatchType.FERTILE.ordinal()) {
+            fertileTimer += dt;
+            if (fertileTimer >= timeToGrow) {
+                estado = GameConstants.PatchType.GRASS.ordinal();
+                fertileTimer = 0f;
+            }
+        }
     }
 
 }

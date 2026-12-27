@@ -43,7 +43,7 @@ public class GameConstants {
     public static float MIN_VISION_ANGLE = (float) (Math.PI * 0.1);
     public static float MAX_VISION_ANGLE = (float) (Math.PI * 0.5);
     public final static float MIN_TOLERANCE = 0.0f,    MAX_TOLERANCE = 1.0f;
-    public final static float TOLERANCE_SPEED_PENALTY = 0.35f; // alpha: trade-off tolerância vs velocidade
+    public static float TOLERANCE_SPEED_PENALTY = 0.35f; // alpha: trade-off tolerância vs velocidade
 
     //Metabolismo/Tradeoffs/Terrenos
     //Dano Ambiente
@@ -88,4 +88,7 @@ public class GameConstants {
 
     public static float MATING_RADIUS = 2;
     public static boolean CROSSOVER = true;
+
+    // Velocidade da simulação (0 = Pausa, 1 = 1x, 2 = 2x, 4 = 4x, 8 = 8x)
+    public static int SIM_SPEED = 1;
 }

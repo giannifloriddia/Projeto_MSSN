@@ -38,8 +38,8 @@ private class EmbeddedSketch(private val app: IProcessingApp) : PApplet() {
     override fun settings() { size(800, 600) }
 
     override fun setup() {
-        lastUpdate = millis()
         app.setup(this)
+        lastUpdate = millis()
     }
 
     override fun draw() {
@@ -214,6 +214,7 @@ class SimulatorGUI(title: String) {
     private val ctlVipers = NumCtl(GameConstants.INIT_VIPER_POPULATION, 0, 500, 1)
     private val ctlRats = NumCtl(GameConstants.INIT_RAT_POPULATION, 0, 500, 1)
     private val ctlMutationOn = BoolCtl(GameConstants.MUTATION_ON)
+    private val ctlCrossover = BoolCtl(GameConstants.CROSSOVER)
     private val ctlMutationRate = NumCtl(GameConstants.MUTATION_RATE.toDouble(), 0.0, 1.0, 0.05)
     private val ctlMutationStd = NumCtl(GameConstants.MUTATION_STD.toDouble(), 0.0, 1.0, 0.05)
     private val ctlInitEnergy = NumCtl(GameConstants.INIT_OBJECT_ENERGY.toDouble(), 0.0, 2000.0, 50.0)
@@ -225,6 +226,9 @@ class SimulatorGUI(title: String) {
     private val ctlMaxVisionDist = NumCtl(GameConstants.MAX_VISION_DIST.toDouble(), 0.1, 10.0, 0.1)
     private val ctlMinVisionAngle = NumCtl(GameConstants.MIN_VISION_ANGLE.toDouble(), 0.05, Math.PI, 0.05)
     private val ctlMaxVisionAngle = NumCtl(GameConstants.MAX_VISION_ANGLE.toDouble(), 0.05, Math.PI, 0.05)
+    private val ctlTolerancePenalty = NumCtl(GameConstants.TOLERANCE_SPEED_PENALTY.toDouble(), 0.0, 0.9, 0.05)
+    private val ctlMinBehaviorWeight = NumCtl(GameConstants.MIN_BEHAVIOR_WEIGHT.toDouble(), 0.05, 50.0, 0.5)
+    private val ctlMaxBehaviorWeight = NumCtl(GameConstants.MAX_BEHAVIOR_WEIGHT.toDouble(), 1.0, 200.0, 5.0)
 
     // ---------------- widgets: Terrain tab ----------------
     private val probGroup = ProbSliders(intArrayOf(19, 15, 0, 23, 20, 23))
@@ -247,6 +251,7 @@ class SimulatorGUI(title: String) {
     private val ctlProbLayEgg = NumCtl(GameConstants.PROB_LAY_EGG.toDouble(), 0.0, 1.0, 0.05)
     private val ctlMaxEggs = NumCtl(GameConstants.MAX_NUM_EGGS, 0, 500, 10)
     private val ctlTimeToHatch = NumCtl(GameConstants.TIME_TO_HATCH / 1000.0, 0.5, 120.0, 0.5)
+    private val ctlMatingRadius = NumCtl(GameConstants.MATING_RADIUS.toDouble(), 0.2, 10.0, 0.2)
     private val ctlHeronWaterDrain = NumCtl(GameConstants.HERON_WATER_DRAIN.toDouble(), 0.0, 100.0, 1.0)
     private val ctlViperGrassDrain = NumCtl(GameConstants.VIPER_GRASS_DRAIN.toDouble(), 0.0, 100.0, 1.0)
     private val ctlViperBaskingGain = NumCtl(GameConstants.VIPER_ROCK_BASKING_GAIN.toDouble(), 0.0, 100.0, 1.0)
@@ -292,7 +297,18 @@ class SimulatorGUI(title: String) {
     private val placeholder = JLabel("Start a simulation to view the world", JLabel.CENTER).apply { foreground = Color(30, 30, 30) }
     private val startBtn = JButton("Start")
     private val stopBtn = JButton("Stop").apply { isEnabled = false }
+    private val speedOptions = arrayOf("Paused (0x)", "1x", "2x", "4x", "8x")
+    private val speedValues = intArrayOf(0, 1, 2, 4, 8)
+    private val speedCombo = JComboBox(speedOptions).apply { selectedIndex = 1 }
+    private var syncingSpeed = false
     private val statusLabel = JLabel("Configure the parameters and press Start.", JLabel.CENTER)
+    private val debugHintLabel = JLabel(
+        "Debug & Controls (click map first):  [V] Vision targets  |  [B] Mating radius  |  [Space] Pause  |  [1/2/4/8] Speed",
+        JLabel.CENTER
+    ).apply {
+        border = BorderFactory.createEmptyBorder(6, 8, 6, 8)
+        foreground = Color(55, 55, 55)
+    }
     private val presetCombo = JComboBox(presets.keys.toTypedArray()).also { controls.add(it) }
     private var sketch: EmbeddedSketch? = null
 
@@ -301,13 +317,22 @@ class SimulatorGUI(title: String) {
             UIManager.setLookAndFeel(UIManager.getSystemLookAndFeelClassName())
         } catch (_: Exception) { }
         viewPanel.add(placeholder)
-        viewPanel.preferredSize = Dimension(830, 640)
+        viewPanel.preferredSize = Dimension(830, 620)
         startBtn.addActionListener { if (sketch == null) onStart() }
         stopBtn.addActionListener { if (sketch != null) onStop() }
+        speedCombo.addActionListener {
+            if (!syncingSpeed) {
+                GameConstants.SIM_SPEED = speedValues[speedCombo.selectedIndex]
+            }
+        }
         presetCombo.addActionListener { applyPreset(presetCombo.selectedItem as String) }
         frame.defaultCloseOperation = JFrame.EXIT_ON_CLOSE
         frame.contentPane.add(buildLeft(), BorderLayout.WEST)
-        frame.contentPane.add(viewPanel, BorderLayout.CENTER)
+        val rightPanel = JPanel(BorderLayout()).apply {
+            add(viewPanel, BorderLayout.CENTER)
+            add(debugHintLabel, BorderLayout.SOUTH)
+        }
+        frame.contentPane.add(rightPanel, BorderLayout.CENTER)
     }
 
     fun show() {
@@ -340,8 +365,9 @@ class SimulatorGUI(title: String) {
             row("Vipers", ctlVipers.spinner)
             row("Rats", ctlRats.spinner)
         },
-        Form("Mutation").apply {
-            row("Enabled", ctlMutationOn.box)
+        Form("Mutation & Crossover").apply {
+            row("Mutation enabled", ctlMutationOn.box)
+            row("Crossover enabled", ctlCrossover.box)
             row("Rate per gene", ctlMutationRate.spinner)
             row("Gaussian std (sigma)", ctlMutationStd.spinner)
         },
@@ -360,6 +386,9 @@ class SimulatorGUI(title: String) {
             row("Max vision distance", ctlMaxVisionDist.spinner)
             row("Min vision angle (rad)", ctlMinVisionAngle.spinner)
             row("Max vision angle (rad)", ctlMaxVisionAngle.spinner)
+            row("Tolerance speed penalty", ctlTolerancePenalty.spinner)
+            row("Min behavior weight", ctlMinBehaviorWeight.spinner)
+            row("Max behavior weight", ctlMaxBehaviorWeight.spinner)
         }
     )
 
@@ -412,6 +441,7 @@ class SimulatorGUI(title: String) {
             row("Energy threshold", ctlReproThreshold.spinner)
             row("Energy cost", ctlReproCost.spinner)
             row("Cooldown (s)", ctlReproCooldown.spinner)
+            row("Mating radius", ctlMatingRadius.spinner)
             row("Prob. lay egg / s", ctlProbLayEgg.spinner)
             row("Max eggs", ctlMaxEggs.spinner)
             row("Time to hatch (s)", ctlTimeToHatch.spinner)
@@ -449,7 +479,9 @@ class SimulatorGUI(title: String) {
             add(presetCombo)
         }
         val bottom = JPanel(BorderLayout())
-        bottom.add(JPanel().apply { add(startBtn); add(stopBtn) }, BorderLayout.CENTER)
+        bottom.add(JPanel().apply {
+            add(startBtn); add(stopBtn); add(JLabel("Speed:")); add(speedCombo)
+        }, BorderLayout.CENTER)
         bottom.add(statusLabel, BorderLayout.SOUTH)
         val left = JPanel(BorderLayout(8, 8))
         left.add(top, BorderLayout.NORTH)
@@ -468,6 +500,7 @@ class SimulatorGUI(title: String) {
         GameConstants.INIT_VIPER_POPULATION = ctlVipers.value.toInt()
         GameConstants.INIT_RAT_POPULATION = ctlRats.value.toInt()
         GameConstants.MUTATION_ON = ctlMutationOn.value
+        GameConstants.CROSSOVER = ctlCrossover.value
         GameConstants.MUTATION_RATE = ctlMutationRate.value.toFloat()
         GameConstants.MUTATION_STD = ctlMutationStd.value.toFloat()
         GameConstants.INIT_OBJECT_ENERGY = ctlInitEnergy.value.toFloat()
@@ -479,6 +512,9 @@ class SimulatorGUI(title: String) {
         GameConstants.MAX_VISION_DIST = ctlMaxVisionDist.value.toFloat()
         GameConstants.MIN_VISION_ANGLE = ctlMinVisionAngle.value.toFloat()
         GameConstants.MAX_VISION_ANGLE = ctlMaxVisionAngle.value.toFloat()
+        GameConstants.TOLERANCE_SPEED_PENALTY = ctlTolerancePenalty.value.toFloat()
+        GameConstants.MIN_BEHAVIOR_WEIGHT = ctlMinBehaviorWeight.value.toFloat()
+        GameConstants.MAX_BEHAVIOR_WEIGHT = ctlMaxBehaviorWeight.value.toFloat()
 
         val probs = probGroup.values
         for (i in probs.indices) GameConstants.PATCH_TYPE_PROB[i] = probs[i] / 100.0
@@ -500,6 +536,7 @@ class SimulatorGUI(title: String) {
         GameConstants.PROB_LAY_EGG = ctlProbLayEgg.value.toFloat()
         GameConstants.MAX_NUM_EGGS = ctlMaxEggs.value.toInt()
         GameConstants.TIME_TO_HATCH = (ctlTimeToHatch.value * 1000).toLong()
+        GameConstants.MATING_RADIUS = ctlMatingRadius.value.toFloat()
         GameConstants.HERON_WATER_DRAIN = ctlHeronWaterDrain.value.toFloat()
         GameConstants.VIPER_GRASS_DRAIN = ctlViperGrassDrain.value.toFloat()
         GameConstants.VIPER_ROCK_BASKING_GAIN = ctlViperBaskingGain.value.toFloat()
@@ -531,11 +568,29 @@ class SimulatorGUI(title: String) {
         viewPanel.repaint()
     }
 
+    private fun syncSpeedCombo() {
+        SwingUtilities.invokeLater {
+            val idx = speedValues.indexOf(GameConstants.SIM_SPEED)
+            if (idx >= 0) {
+                syncingSpeed = true
+                speedCombo.selectedIndex = idx
+                syncingSpeed = false
+            }
+        }
+    }
+
     private fun onStart() {
         applyConfig()
+        if (speedCombo.selectedIndex == 0) {
+            syncingSpeed = true
+            speedCombo.selectedIndex = 1
+            syncingSpeed = false
+        }
+        GameConstants.SIM_SPEED = speedValues[speedCombo.selectedIndex]
         setRunning(true)
         statusLabel.text = "Simulation running - press Stop to reconfigure."
-        val sk = EmbeddedSketch(GameApp())
+        val gameApp = GameApp().apply { setOnSpeedChanged { syncSpeedCombo() } }
+        val sk = EmbeddedSketch(gameApp)
         sketch = sk
         Thread({
             PApplet.runSketch(arrayOf("EmbeddedSketch"), sk)
@@ -561,6 +616,7 @@ class SimulatorGUI(title: String) {
                 viewPanel.revalidate()
                 viewPanel.repaint()
                 stray?.dispose()
+                c.requestFocusInWindow()
             }
         }, "sim-launcher").apply { isDaemon = true }.start()
     }

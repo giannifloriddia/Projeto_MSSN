@@ -6,19 +6,18 @@ import java.util.ArrayList;
 
 public class PopulationLogger {
     private final ArrayList<int[]> populationLog;
-    private final int logInterval = 1000;
-    private long lastLogTime;
+    private final float logInterval = 1.0f; // segundos simulados
+    private float elapsed = 0f;
 
     public PopulationLogger() {
         this.populationLog = new ArrayList<>();
-        this.lastLogTime = System.currentTimeMillis();
     }
 
-    public void logPopulation(int rocks, int papers, int scissors) {
-        long currentTime = System.currentTimeMillis();
-        if (currentTime - lastLogTime >= logInterval) {
-            populationLog.add(new int[]{rocks, papers, scissors});
-            lastLogTime = currentTime;
+    public void logPopulation(float dt, int vipers, int herons, int rats) {
+        elapsed += dt;
+        if (elapsed >= logInterval) {
+            populationLog.add(new int[]{vipers, herons, rats});
+            elapsed -= logInterval;
         }
     }
 
@@ -31,7 +30,7 @@ public class PopulationLogger {
         for (int i = 0; i < populationLog.size(); i++) {
             int[] entry = populationLog.get(i);
             System.out.printf("Time: %d sec -> Vipers: %d; Birds: %d; Rats: %d%n",
-                    i * logInterval/1000, entry[0], entry[1], entry[2]);
+                    (int) (i * logInterval), entry[0], entry[1], entry[2]);
         }
     }
 
@@ -43,7 +42,7 @@ public class PopulationLogger {
             // Write each entry
             for (int i = 0; i < populationLog.size(); i++) {
                 int[] entry = populationLog.get(i);
-                writer.append(String.format("%d;%d;%d;%d\n", i * logInterval/1000, entry[0], entry[1], entry[2]));
+                writer.append(String.format("%d;%d;%d;%d\n", (int) (i * logInterval), entry[0], entry[1], entry[2]));
             }
 
             System.out.println("Log exported successfully to " + fileName);

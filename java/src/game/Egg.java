@@ -12,14 +12,13 @@ public class Egg implements IReproduceable, ITarget {
 
     private final PImage emoji;
     private final PVector pos;
-    private long startTimer;
+    private float hatchTimer = 0f;
     private final GameObject parentObject;
     private boolean hasHatched = false;
     private final DNA childDdna;
 
     public Egg(GameObject o, PApplet parent) {
         this(o, new DNA(o.getDna(), true), parent);
-        this.startTimer = System.currentTimeMillis();
     }
 
     public Egg(GameObject o, DNA dna, PApplet parent) {
@@ -27,7 +26,6 @@ public class Egg implements IReproduceable, ITarget {
         this.emoji = parent.loadImage(path);
         this.parentObject = o;
         this.pos = o.getPos().copy();
-        this.startTimer = System.currentTimeMillis();
         this.childDdna = dna;
     }
 
@@ -52,7 +50,8 @@ public class Egg implements IReproduceable, ITarget {
     }
 
     public GameObject reproduce(float dt, PApplet p, SubPlot plt) {
-        if (System.currentTimeMillis() - startTimer >= TIME_TO_HATCH) {
+        hatchTimer += dt;
+        if (hatchTimer >= TIME_TO_HATCH / 1000f) {
             if (parentObject instanceof Heron) {
                 hasHatched = true;
                 Heron h = new Heron(parentObject, childDdna, p, plt);

@@ -10,6 +10,12 @@ public class GameApp implements IProcessingApp {
     private SubPlot plt;
     private GameTerrain gt;
     private GamePopulation population;
+    private int lastNonZeroSpeed = 1;
+    private Runnable onSpeedChanged;
+
+    public void setOnSpeedChanged(Runnable onSpeedChanged) {
+        this.onSpeedChanged = onSpeedChanged;
+    }
 
     @Override
     public void setup(PApplet p) {
@@ -24,14 +30,16 @@ public class GameApp implements IProcessingApp {
 
     @Override
     public void draw(PApplet p, float dt) {
-        gt.regenerate();
-        population.update(dt, gt, p, plt);
-
-        population.objectColisions(gt);
+        float stepDt = Math.min(dt, 0.05f);
+        int steps = Math.max(0, GameConstants.SIM_SPEED);
+        for (int s = 0; s < steps; s++) {
+            gt.regenerate(stepDt);
+            population.update(stepDt, gt, p, plt);
+            population.objectColisions(gt);
+        }
         gt.display(p);
         population.display(p, plt);
         population.printInfo(p);
-        population.checkFinalWinner();
     }
 
     @Override
@@ -43,10 +51,32 @@ public class GameApp implements IProcessingApp {
     public void keyPressed(PApplet p) {
         if (p.key == 'v' || p.key == 'V') {
             population.toggleDebugVision();
-        }
-        if (p.key == 'b' || p.key == 'B') {
+        } else if (p.key == 'b' || p.key == 'B') {
             population.toggleDebugMating();
+        } else if (p.key == ' ' || p.key == '0') {
+            if (GameConstants.SIM_SPEED == 0) {
+                setSpeed(lastNonZeroSpeed);
+            } else {
+                lastNonZeroSpeed = GameConstants.SIM_SPEED;
+                setSpeed(0);
+            }
+        } else if (p.key == '1') {
+            setSpeed(1);
+        } else if (p.key == '2') {
+            setSpeed(2);
+        } else if (p.key == '4') {
+            setSpeed(4);
+        } else if (p.key == '8') {
+            setSpeed(8);
         }
+    }
+
+    private void setSpeed(int speed) {
+        if (speed > 0)
+            lastNonZeroSpeed = speed;
+        GameConstants.SIM_SPEED = speed;
+        if (onSpeedChanged != null)
+            onSpeedChanged.run();
     }
 
     private int[] getColors(PApplet p) {

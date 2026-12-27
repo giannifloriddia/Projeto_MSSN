@@ -16,22 +16,22 @@ public class GameTerrain extends MajorityCA {
     @Override
     protected void createCells() {
 
-        int minRT = (int) (GameConstants.REGENERATION_TIME[0]*1000);
-        int maxRT = (int) (GameConstants.REGENERATION_TIME[1]*1000);
+        float minRT = GameConstants.REGENERATION_TIME[0];
+        float maxRT = GameConstants.REGENERATION_TIME[1];
 
         for (int i = 0; i < GameConstants.NROWS; i++){
             for (int j = 0; j < GameConstants.NCOLS; j++){
-                int timeToGrow = (int) (minRT + (maxRT-minRT)*Math.random());
+                float timeToGrow = (float) (minRT + (maxRT - minRT) * Math.random());
                 celulas[i][j] = new GamePatch(this, i, j, timeToGrow);
             }
         }
         setVizinhosMoore();
     }
 
-    protected void regenerate(){
+    protected void regenerate(float dt){
         for (int i = 0; i < GameConstants.NROWS; i++){
             for (int j = 0; j < GameConstants.NCOLS; j++)
-                ((GamePatch)celulas[i][j]).regenerate();
+                ((GamePatch)celulas[i][j]).regenerate(dt);
         }
     }
 
