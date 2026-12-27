@@ -13,8 +13,6 @@ public abstract class GameObject extends Boid implements IObjects, IReproduceabl
 
     protected GameObject(GameObject o, boolean mutate, PApplet p, SubPlot plt) {
         super(o.pos, o.mass, o.radius, o.color, plt, p);
-        for (Behavior b : o.behaviors)
-            this.addBehavior(b);
         if (o.eye != null)
             eye = new Eye(this, o.eye);
         dna = new DNA(o.dna, mutate);

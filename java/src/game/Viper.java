@@ -17,6 +17,7 @@ public class Viper extends GameObject{
         this.plt = plt;
         setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
+        defineBehaviors();
     }
 
     protected Viper(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet parent) {
@@ -30,9 +31,9 @@ public class Viper extends GameObject{
 
     private void defineBehaviors() {
         addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
-        addBehavior(new Evade(GameConstants.WEIGHT_EVADE));
-        addBehavior(new Pursuit(GameConstants.WEIGHT_PURSUIT));
-        addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
+        addBehavior(new Evade(getDna().weightEvade));
+        addBehavior(new Pursuit(getDna().weightPursuit));
+        addBehavior(new AvoidObstacle(getDna().weightAvoid));
     }
 
     @Override
@@ -59,7 +60,7 @@ public class Viper extends GameObject{
                 || patch.getEstado() == GameConstants.PatchType.WATER.ordinal()){
             changeEnergy(-GameConstants.HAZARD_NONLETHAL_DRAIN * dt);
         } else if (patch.getEstado() == GameConstants.PatchType.GRASS.ordinal()){
-            changeEnergy(-GameConstants.VIPER_GRASS_DRAIN * dt);
+            changeEnergy(-GameConstants.VIPER_GRASS_DRAIN * dt  * (1f - getDna().biomeTolerance));
         } else if (patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal()){
             if (getEnergy() <= GameConstants.VIPER_BASKING_CAP) {
                 changeEnergy(GameConstants.VIPER_ROCK_BASKING_GAIN * dt);

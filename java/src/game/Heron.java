@@ -17,6 +17,7 @@ public class Heron extends GameObject implements IOviparos {
         this.plt = plt;
         setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
+        defineBehaviors();
     }
 
     protected Heron(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet parent) {
@@ -30,8 +31,8 @@ public class Heron extends GameObject implements IOviparos {
 
     private void defineBehaviors() {
         addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
-        addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
-        addBehavior(new Pursuit(GameConstants.WEIGHT_PURSUIT));
+        addBehavior(new AvoidObstacle(getDna().weightAvoid));
+        addBehavior(new Pursuit(getDna().weightPursuit));
     }
 
     @Override
@@ -61,7 +62,7 @@ public class Heron extends GameObject implements IOviparos {
         if (patch.getEstado() == GameConstants.PatchType.OBSTACLES.ordinal()) {
             changeEnergy(-GameConstants.HAZARD_NONLETHAL_DRAIN * dt);
         } else if (patch.getEstado() == GameConstants.PatchType.WATER.ordinal()) {
-            changeEnergy(-GameConstants.HERON_WATER_DRAIN * dt);
+            changeEnergy(-GameConstants.HERON_WATER_DRAIN * dt * (1f - getDna().biomeTolerance));
         }
     }
 

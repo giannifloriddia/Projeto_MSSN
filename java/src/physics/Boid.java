@@ -30,16 +30,6 @@ public class Boid extends Body {
         setShape(p,plt);
     }
 
-    public void mutateBehaviors(){
-        for (Behavior behavior : behaviors){
-            if (behavior instanceof AvoidObstacle){
-                behavior.weight += DNA.random(-0.5f, 0.5f);
-                behavior.weight = Math.max(0, behavior.weight);
-            }
-        }
-        updateSumWeights();
-    }
-
     public void setEye(Eye eye) {
         this.eye = eye;
     }
@@ -108,7 +98,7 @@ public class Boid extends Body {
     }
 
     private void move(float dt, PVector vd) {
-        vd.normalize().mult(dna.maxSpeed);
+        vd.normalize().mult(dna.getEffectiveMaxSpeed());
         PVector fs = PVector.sub(vd,vel);
         applyForce(fs.limit(dna.maxForce));
         super.move(dt);

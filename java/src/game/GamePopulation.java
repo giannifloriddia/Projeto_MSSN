@@ -122,8 +122,7 @@ public class GamePopulation{
         reproduce(dt, p, plt, terrain);
         move(dt);
         eat(terrain);
-        if (GameConstants.DAMAGE_ON)
-            energy_consumption(dt, terrain);
+        energy_consumption(dt, terrain);
         die();
     }
 
@@ -213,7 +212,8 @@ public class GamePopulation{
                     + GameConstants.SPEED_ENERGY_WEIGHT * dna.maxSpeed * dna.maxSpeed
                     + GameConstants.VISION_ENERGY_WEIGHT * dna.visionDistance;
             o.changeEnergy(-metabolic * dt);
-            o.energy_consuption(dt, terrain);
+            if (GameConstants.DAMAGE_ON)
+                o.energy_consuption(dt, terrain);
         }
     }
 

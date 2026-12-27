@@ -17,6 +17,7 @@ public class Rat extends GameObject{
         this.plt = plt;
         setEnergy(GameConstants.INIT_OBJECT_ENERGY);
         this.emoji = parent.loadImage(path);
+        defineBehaviors();
     }
 
     protected Rat(PVector pos, float mass, float radius, int color, SubPlot plt, PApplet parent) {
@@ -30,9 +31,9 @@ public class Rat extends GameObject{
 
     private void defineBehaviors() {
         addBehavior(new Wander(GameConstants.WEIGHT_WANDER));
-        addBehavior(new Evade(GameConstants.WEIGHT_EVADE));
-        addBehavior(new AvoidObstacle(GameConstants.WEIGHT_AVOID_OBSTACLE));
-        addBehavior(new Seek(GameConstants.WEIGHT_SEEK));
+        addBehavior(new Evade(getDna().weightEvade));
+        addBehavior(new AvoidObstacle(getDna().weightAvoid));
+        addBehavior(new Seek(getDna().weightSeek));
     }
 
     @Override
@@ -63,7 +64,7 @@ public class Rat extends GameObject{
                 || patch.getEstado() == GameConstants.PatchType.WATER.ordinal()){
             changeEnergy(-GameConstants.HAZARD_NONLETHAL_DRAIN * dt);
         } else if (patch.getEstado() == GameConstants.PatchType.ROCKS.ordinal()){
-            changeEnergy(-GameConstants.RAT_ROCK_DRAIN * dt);
+            changeEnergy(-GameConstants.RAT_ROCK_DRAIN * dt  * (1f - getDna().biomeTolerance));
         }
     }
 
