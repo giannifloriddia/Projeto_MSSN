@@ -25,7 +25,7 @@ public class GameConstants {
     public static int INIT_VIPER_POPULATION = 15;
     public static int INIT_RAT_POPULATION = 15;
     public static float INIT_OBJECT_ENERGY = 500f;
-    public static int MAX_NUM_OBJECTS = 250;
+    public static int MAX_NUM_OBJECTS = 500;
     public static int[] VIPER_COLOR = {46, 46, 46};
     public static int[] HERON_COLOR = {244, 243, 239};
     public static int[] RAT_COLOR = {205, 92, 92};

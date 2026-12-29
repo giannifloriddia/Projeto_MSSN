@@ -119,7 +119,7 @@ public class GamePopulation{
     }
 
     public void update(float dt, GameTerrain terrain, PApplet p, SubPlot plt){
-        logger.logPopulation(dt, getNumVipers(), getNumHeron(), getNumRats());
+        logger.logPopulation(dt, getNumVipers(), getNumHeron(), getNumRats(), getDnaStats());
         reproduce(dt, p, plt, terrain);
         move(dt);
         eat(terrain);
@@ -412,6 +412,47 @@ public class GamePopulation{
 
     public int getNumObjects() {
         return allObjects.size();
+    }
+
+    // Per-species averages of the mutable DNA traits, ordered Viper, Heron, Rat
+    // (must match PopulationLogger.SPECIES / DNA_TRAITS)
+    private float[] getDnaStats() {
+        final int numTraits = 8;
+        float[] sums = new float[3 * numTraits];
+        int[] counts = new int[3];
+
+        for (GameObject o : allObjects) {
+            int species;
+            if (o instanceof Viper)
+                species = 0;
+            else if (o instanceof Heron)
+                species = 1;
+            else if (o instanceof Rat)
+                species = 2;
+            else
+                continue;
+
+            DNA dna = o.getDna();
+            int base = species * numTraits;
+            sums[base + 0] += dna.maxSpeed;
+            sums[base + 1] += dna.visionDistance;
+            sums[base + 2] += dna.visionAngle;
+            sums[base + 3] += dna.biomeTolerance;
+            sums[base + 4] += dna.weightPursuit;
+            sums[base + 5] += dna.weightSeek;
+            sums[base + 6] += dna.weightEvade;
+            sums[base + 7] += dna.weightAvoid;
+            counts[species]++;
+        }
+
+        float[] stats = new float[3 * numTraits];
+        for (int s = 0; s < 3; s++) {
+            if (counts[s] == 0)
+                continue;
+            for (int t = 0; t < numTraits; t++)
+                stats[s * numTraits + t] = sums[s * numTraits + t] / counts[s];
+        }
+        return stats;
     }
 
 
